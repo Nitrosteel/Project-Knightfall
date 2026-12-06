@@ -1,29 +1,32 @@
 {
   "objectName": "knightfall_badger",
   "colonyTags": ["knightfall", "decorative", "knightfall_vehicle"],
-  "rarity": "Rare",
-  "category": "decorative",
   "printable": false,
+  "rarity": "Rare",
+  
+  "category": "decorative",
   "price": 500,
-  "description": "A hover infantry carrier and infantry fighting vehicle. Can carry up to 9 personnel.",
-  "shortdescription": "Badger Hover IFV",
+  "description": "A lightly armored hover vehicle designed for high mobility, reconnaissance, and hit-and-run tactics. Its all-terrain maneuverability allow it to scout ahead of the main army, strike targets, and disengage before the enemy can respond.",
+  "shortdescription": "LAHV-20A3 'Hussar'",
   "race": "generic",
-  "apexDescription": "This vehicle looks like some sort of hovercraft. Looks roomy inside.",
-  "avianDescription": "Looks to be some sort of hovering transport.",
-  "floranDescription": "Floran wantsss to fly big box!",
-  "glitchDescription": "Interested. This looks like a hovercraft designed for transportation.",
-  "humanDescription": "A military vehicle. Looks like it's designed to hover and carry personnel.",
-  "hylotlDescription": "A simple looking vehicle designed to transport personnel.",
+  
+  "tooltipKind": "knightfall_base",
+  
+  "apexDescription": "Fast, lightly armored, and difficult to pin down.",
+  "avianDescription": "I imagine its crew rarely stays in one place for long.",
+  "floranDescription": "Pssst! Floran can sssneak up, ssshoot, and run away before enemiesss catch up.",
+  "glitchDescription": "Calculating. Prolonged engagements should be avoided.",
+  "humanDescription": "Scout ahead, then hit them where it hurts!",
+  "hylotlDescription": "A light touch is sometimes more effective than brute force.",
+  "novakidDescription": "Built to land a hit and be halfway to the horizon.",
+  
   "inventoryIcon": "icon.png",
   "orientations": [
     {
       "imageLayers": [
-        {"image": "knightfall_badger.png:<color>", "fullbright": true},
-        {"image": "knightfall_badgerlit.png:<color>"}
+        { "image": "image.png:<color>" }
       ],
       "imagePosition": [-72, 0],
-      "frames": 1,
-      "animationCycle": 0.5,
       "spaceScan": 0.1,
       "flipImages": true,
       "direction": "left",
@@ -31,16 +34,12 @@
     },
     {
       "imageLayers": [
-        {"image": "knightfall_badger.png:<color>", "fullbright": true},
-        {"image": "knightfall_badgerlit.png:<color>"}
+        { "image": "image.png:<color>" }
       ],
       "imagePosition": [-72, 0],
-      "frames": 1,
-      "animationCycle": 0.5,
       "spaceScan": 0.1,
       "direction": "right",
       "anchors": ["bottom"]
     }
-  ],
-  "tooltipKind": "knightfall_base"
+  ]
 }
