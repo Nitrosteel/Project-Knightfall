@@ -5,10 +5,10 @@
   "maxStack" : 1,
   "rarity" : "Rare",
   "rarityLabelKind" : "syndicate",
-  "category" : "^#c6b0df;Basic Headwear^reset;",
-  "description" : "An advanced visor headpiece, worn by Syndicate Raiders and popular with snipers.",
-  "shortdescription" : "Raider Visor",
-  "tooltipKind" : "armor",
+  "category" : "^yellow;Utility^reset; ^#b31c1c;Headpiece^reset;",
+  "description" : "A thick, wide-area combat visor complete with a mounted earpiece. Worn by trained Syndicate fighters.",
+  "shortdescription" : "SIKLOPS Visor",
+  "tooltipKind" : "syndicate_armor",
 
   "maleFrames" : "head.png",
   "femaleFrames" : "head.png",
@@ -25,6 +25,10 @@
     {
       "stat" : "powerMultiplier",
       "baseMultiplier" : 4
+    },
+	{
+      "stat" : "breathProtection",
+      "amount" : 1.0
     }
   ],
   
