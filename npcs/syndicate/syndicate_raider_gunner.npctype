@@ -33,9 +33,7 @@
             "head" : [ 
 				{ "name" : "raider_head" }, 
 				{ "name" : "raider_combathelmethead" }, 
-				{ "name" : "raider_combathelmethead2" },
-				{ "name" : "raider_combathelmethead2", "parameters" : { "colorIndex" : 4 } },
-				{ "name" : "raider_combathelmethead2", "parameters" : { "colorIndex" : 7 } } 
+				{ "name" : "raider_combathelmethead2", "data" : { "colorIndex" : [0, 4, 7] } }
 			],
             "chest" : [ 
 				{ "name" : "raider_chest" } 
