@@ -30,10 +30,23 @@
     "override" : [
       [0, [
           {
-            "head" : [ { "name" : "raider_head" } ],
-            "chest" : [ { "name" : "raider_chest" } ],
-            "legs" : [ { "name" : "raider_legs" } ],
-            "back" : [ { "name" : "raider_cape" }, { "name" : "raider_backpack" } ],
+            "head" : [ 
+				{ "name" : "raider_head" }, 
+				{ "name" : "raider_combathelmethead" }, 
+				{ "name" : "raider_combathelmethead2" },
+				{ "name" : "raider_combathelmethead2", "parameters" : { "colorIndex" : 4 } },
+				{ "name" : "raider_combathelmethead2", "parameters" : { "colorIndex" : 7 } } 
+			],
+            "chest" : [ 
+				{ "name" : "raider_chest" } 
+			],
+            "legs" : [ 
+				{ "name" : "raider_legs" } 
+			],
+            "back" : [ 
+				{ "name" : "raider_cape" }, 
+				{ "name" : "raider_backpack" } 
+			],
             "primary" : [
               "syndicate_ma-1a",
               "syndicate_whiteraptor",
