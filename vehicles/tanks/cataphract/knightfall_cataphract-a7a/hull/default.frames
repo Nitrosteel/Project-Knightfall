@@ -1,0 +1,18 @@
+{
+	"frameGrid" : {
+		"size" : [192, 80],
+		"dimensions" : [4, 2],
+
+		"names" : [
+			[ "idle", null, null, null ],
+			[ "movement.1", "movement.2", "movement.3", "movement.4" ]
+		]
+	},
+	
+	"aliases" : {
+		"reverse.1" : "movement.4",
+		"reverse.2" : "movement.3",
+		"reverse.3" : "movement.2",
+		"reverse.4" : "movement.1"
+	}
+}

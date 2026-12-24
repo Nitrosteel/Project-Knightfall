@@ -1,0 +1,135 @@
+{
+	"name" : "knightfall_cataphract-a7a",
+	"script" : "/vehicles/scripts/knightfall_tank.lua",
+
+	"boundBox" : [-5.0, -16.0, 5.0, 5.0],
+	"slaveControlTimeout" : 2.0,
+	"slaveControlHeartbeat" : 1.0,
+	"canBeHit" : true,
+
+	"animation" : "knightfall_cataphract-a7a.animation",
+
+	"loungePositions" : {
+		"drivingSeat" : {
+			"part" : "body",
+			"partAnchor" : "seatOffset",
+			"orientation" : "sit",
+			"statusEffects" : [ "invulnerable" ],
+			"cameraFocus" : true,
+			"directives" : "?addmask=/assetmissing.png"
+		}
+	},
+
+	"moveSpeed" : 30,
+	"groundForce" : 1000,
+
+	"trackFrames" : 4,
+	"trackFrameCycle" : 1, //based on speed
+
+	"levelApproachFactor" : 0.02,
+	"angleApproachFactor" : 0.03,
+	"maxGroundSearchDistance" : 8,
+	"maxAngle" : 45,
+
+	"backSpringPositions" : [
+		[-3.0, -1.0],
+		[-8.0, -1.0],
+		[-9.0, -1.0],
+		[-10.0, -1.0],
+		[-11.0, -1.0]
+	],
+
+	"frontSpringPositions" : [
+		[6.0, -1.0],
+		[11.0, -1.0],
+		[12.0, -1.0],
+		[13.0, -1.0],
+		[14.0, -1.0]
+	],
+	
+	"unstick" : {
+		"enabled" : true,
+		"stallTime" : 0.2,
+		"stallSpeedFraction" : 0.2,
+		"stepHeight" : 1.5,
+		"cooldown" : 0.75
+	},
+
+	"weaponry" : {
+		"drivingSeat" : {
+			"PrimaryFire" : {
+				"cannon" : {
+					"aimAngleMinMax" : [-10, 20],
+					"animationPart" : "cannon",
+
+					"fireTime" : 5.5,
+					"inaccuracy" : 0,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_APFSDS" ],
+					"projectileParams" : {},
+
+					"playSounds" : [ "fire" ],
+					"burstParticleEmitters" : [ "muzzleFlash", "cannonSmoke" ],
+					"setAnimationStates" : { "cannon" : "fire" }
+				}
+			},
+			
+			"AltFire" : {
+				"coaxial" : {
+					"aimAngleMinMax" : [-10, 20],
+					"animationPart" : "coaxial",
+
+					"fireTime" : 0.15,
+					"inaccuracy" : 0.005,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_plasmabulletlarge" ],
+					"projectileParams" : {
+						"power" : 10
+					},
+
+					"playSounds" : [ "fire-coaxial" ],
+					"burstParticleEmitters" : [ "muzzleFlash-coaxial" ],
+					"setAnimationStates" : { "coaxial" : "fire" }
+				}
+			},
+			
+			"Special1" : {},
+			
+			"Special1:PrimaryFire" : {},
+			
+			"PrimaryFire:AltFire" : {}
+		}
+	},
+
+	//Health and Resistance
+	"materialKind" : "robotic",
+	"stats" : {
+		"health" : 3000,
+		"protection" : 90,
+
+		"knockbackThreshold" : 1.0, //Amount of knockback needed to be considered
+		"grit" : 0.95, //Amount of knockback to negate, 1.0 is all of it
+
+		"elementalResistances" : {
+			"poisonResistance" : 0.5,
+			"iceResistance" : 0.5
+		}
+	},
+
+	"physicsForces" : {
+	},
+
+	"damageSources" : {
+	},
+
+	"movementSettings" : {
+		"collisionPoly" : [ [-5.75, 0.5], [-6, -1.0], [-9.75, -1.0], [-9.75, -2.375], [-6.625, -5], [10, -5], [12.75, -3.25], [12.875, -2.0], [7.125, -1.0], [6.75, 0.5] ],
+		"mass" : 5,
+		"ignorePlatformCollision" : false,
+		"gravityEnabled" : true,
+		"collisionEnabled" : true
+	},
+
+	"occupiedMovementSettings" : {
+	}
+}

@@ -1,3 +1,8 @@
+-- Original script by Nebulox.
+-- Modified by Nitrosteel, using Claude Sonnet 5.5.
+--
+-- Last edited on 12/23/2026
+
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
 
@@ -38,6 +43,34 @@ function init(dt)
   self.movementSettings = config.getParameter("movementSettings")
   self.occupiedMovementSettings = config.getParameter("occupiedMovementSettings")
 
+  --Hitbox facing: the collision poly is mirrored when the tank faces left
+  local emptyPoly = self.movementSettings and self.movementSettings.collisionPoly
+  local occupiedPoly = (self.occupiedMovementSettings and self.occupiedMovementSettings.collisionPoly) or emptyPoly
+  self.emptyHitbox = {normal = emptyPoly, mirrored = emptyPoly and KFMirrorPoly(emptyPoly)}
+  self.occupiedHitbox = {normal = occupiedPoly, mirrored = occupiedPoly and KFMirrorPoly(occupiedPoly)}
+  self.flipped = false
+
+  --Unstick: optional stall detector that hops the tank over small ledges it has snagged on
+  --Off unless the vehicle config has an "unstick" block with "enabled" set to true
+  self.unstick = nil
+  self.stallDirection = 0
+  self.stallTimer = 0
+  self.stallOrigin = {0, 0}
+  self.unstickCooldown = 0
+  local unstick = config.getParameter("unstick")
+  if unstick and unstick.enabled then
+    if occupiedPoly and world.polyCollision and world.gravity then
+      self.unstick = {
+        stallTime = unstick.stallTime or 0.2,
+        stallSpeedFraction = unstick.stallSpeedFraction or 0.2,
+        stepHeight = unstick.stepHeight or 1.5,
+        cooldown = unstick.cooldown or 0.75
+      }
+    else
+      sb.logInfo("%s: unstick disabled (needs a collisionPoly in movementSettings)", config.getParameter("name", "Unknown Tank"))
+    end
+  end
+
   self.aimDirection = 1
   self.angle = 0
   self.fireInterval = config.getParameter("fireInterval")
@@ -47,7 +80,9 @@ function init(dt)
 end
 
 function update(dt)
-  self.currentFrame = math.abs(((self.currentFrame + (mcontroller.xVelocity() * dt / self.trackFrameCycle)) % self.trackFrames) * ((mcontroller.xVelocity() > 0) and 1 or -1))
+  --Track speed is measured relative to the way the tank faces, so forward always plays the forward animation
+  local trackVelocity = mcontroller.xVelocity() * (self.flipped and -1 or 1)
+  self.currentFrame = math.abs(((self.currentFrame + (trackVelocity * dt / self.trackFrameCycle)) % self.trackFrames) * ((trackVelocity > 0) and 1 or -1))
   animator.setGlobalTag("trackFrame", math.floor(self.currentFrame) + 1)
 
   --If at world limit terminate vehicle
@@ -75,11 +110,14 @@ function update(dt)
 
     vehicle.setDamageTeam(world.entityDamageTeam(driver))
     mcontroller.applyParameters(self.occupiedMovementSettings)
+    updateHitbox(true)
     vehicle.setInteractive(false)
   else
     animator.stopAllSounds("engineLoop")
+    self.stallDirection = 0
     vehicle.setDamageTeam({type = "passive"})
     mcontroller.applyParameters(self.movementSettings)
+    updateHitbox(false)
     vehicle.setInteractive(true)
   end
   self.lastDriver = driver
@@ -88,12 +126,19 @@ function update(dt)
 end
 
 function updateMovement()
+  self.aimDirection = (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) > 0 and 1 or (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) < 0 and -1 or 0
+  local flipped = self.aimDirection < 0
+  animator.setFlipped(flipped)
+  self.flipped = flipped
+
   local frontSpringDistance = minimumSpringDistance(self.frontSpringPositions)
   local backSpringDistance = minimumSpringDistance(self.backSpringPositions)
   if frontSpringDistance == self.maxGroundSearchDistance and backSpringDistance == self.maxGroundSearchDistance then
     self.angle = self.angle - self.angle * self.angleApproachFactor
   else
-    self.angle = self.angle + math.atan((backSpringDistance - frontSpringDistance) * self.levelApproachFactor)
+    --Front/back are relative to facing, so when flipped the left/right difference is front - back
+    local levelDifference = self.flipped and (frontSpringDistance - backSpringDistance) or (backSpringDistance - frontSpringDistance)
+    self.angle = self.angle + math.atan(levelDifference * self.levelApproachFactor)
     self.angle = math.min(math.max(self.angle, -self.maxAngle), self.maxAngle)
   end
 	
@@ -105,9 +150,6 @@ function updateMovement()
     moveDir = moveDir - 1
   end
 
-  self.aimDirection = (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) > 0 and 1 or (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) < 0 and -1 or 0
-  local flipped = self.aimDirection < 0
-  animator.setFlipped(flipped)
   if mcontroller.onGround() then
     if math.abs(moveDir) > 0 then
       animator.setAnimationState("body", "movement")
@@ -115,7 +157,7 @@ function updateMovement()
       animator.setAnimationState("body", "idle")
     end
   end
-  local xVel = vec2.rotate({moveDir * self.moveSpeed, 0}, self.angle)[1] -----------------------------------------------ADJSUT SO YOU CAN CLIMB
+  local xVel = vec2.rotate({moveDir * self.moveSpeed, 0}, self.angle)[1] -----------------------------------------------ADJUST SO YOU CAN CLIMB
   mcontroller.approachXVelocity(xVel, self.groundForce)
 
   local driving = moveDir ~= 0
@@ -129,11 +171,95 @@ function updateMovement()
   mcontroller.setRotation(self.angle)
   animator.resetTransformationGroup("rotation")
   animator.rotateTransformationGroup("rotation", flipped and -self.angle or self.angle)
+
+  KFUnstick(moveDir)
+end
+
+--Mirror a collision poly on the X axis (vertex order is reversed to keep the winding direction)
+function KFMirrorPoly(poly)
+  local mirrored = {}
+  for i = #poly, 1, -1 do
+    mirrored[#mirrored + 1] = {-poly[i][1], poly[i][2]}
+  end
+  return mirrored
+end
+
+--Apply the collision poly that matches the way the tank is facing
+function updateHitbox(occupied)
+  local hitbox = occupied and self.occupiedHitbox or self.emptyHitbox
+  local poly = self.flipped and hitbox.mirrored or hitbox.normal
+  if poly then
+    mcontroller.applyParameters({collisionPoly = poly})
+  end
+end
+
+--Unstick: if a direction is held but the tank has barely travelled, hop it up and over the ledge
+function KFUnstick(moveDir)
+  local settings = self.unstick
+  if not settings then
+    return
+  end
+
+  local dt = script.updateDt()
+  self.unstickCooldown = math.max(0, self.unstickCooldown - dt)
+
+  --The stall window restarts whenever no direction is held or the direction changes
+  if moveDir == 0 or moveDir ~= self.stallDirection then
+    self.stallDirection = moveDir
+    self.stallTimer = 0
+    self.stallOrigin = mcontroller.position()
+    return
+  end
+
+  self.stallTimer = self.stallTimer + dt
+  if self.stallTimer < settings.stallTime then
+    return
+  end
+
+  --Window finished: did the tank travel far enough to count as moving?
+  local travelled = vec2.mag(world.distance(mcontroller.position(), self.stallOrigin))
+  local required = self.moveSpeed * settings.stallSpeedFraction * settings.stallTime
+  self.stallTimer = 0
+  self.stallOrigin = mcontroller.position()
+  if travelled >= required or self.unstickCooldown > 0 then
+    return
+  end
+
+  --Only hop if the hull would fit one step higher, otherwise it is a wall
+  if not KFUnstickClear(settings.stepHeight) then
+    return
+  end
+
+  --Launch speed that peaks at stepHeight, with the horizontal speed pushing toward the held key
+  local gravity = world.gravity(mcontroller.position()) * ((self.movementSettings and self.movementSettings.gravityMultiplier) or 1)
+  mcontroller.setVelocity({moveDir * self.moveSpeed, math.sqrt(2 * gravity * settings.stepHeight)})
+  self.unstickCooldown = settings.cooldown
+  world.debugPoint(mcontroller.position(), {0, 255, 0, 255})
+end
+
+--True if the hull, shifted up by the given height, touches no terrain (draws green or red in debug mode)
+function KFUnstickClear(height)
+  local hitbox = self.occupiedHitbox
+  local poly = self.flipped and hitbox.mirrored or hitbox.normal
+  local position = vec2.add(mcontroller.position(), {0, height})
+  local worldPoly = {}
+  for i, vertex in ipairs(poly) do
+    worldPoly[i] = vec2.add(vec2.rotate(vertex, self.angle), position)
+  end
+
+  local clear = not world.polyCollision(worldPoly)
+  if world.debugPoly then
+    world.debugPoly(worldPoly, clear and {0, 255, 0, 255} or {255, 0, 0, 255})
+  end
+  return clear
 end
 
 function minimumSpringDistance(points)
   local min = nil
   for _, point in ipairs(points) do
+    if self.flipped then
+      point = {-point[1], point[2]}
+    end
     point = vec2.rotate(point, self.angle)
     point = vec2.add(point, mcontroller.position())
     local d = distanceToGround(point)
@@ -180,7 +306,7 @@ function updateWeapons()
         animator.rotateTransformationGroup(gun.transGroup or gunName, gun.aimAngle, rotCenter)
       end
       
-      local triggers = nebSplitString(arsenalTrigger, ":")
+      local triggers = KFSplitString(arsenalTrigger, ":")
       local triggersHeld = true
       for _, trigger in ipairs(triggers) do
         if not vehicle.controlHeld(seat, trigger) then
@@ -197,7 +323,7 @@ function updateWeapons()
 end
 
 --Separate the string into chunks based on where separator or ? is
-function nebSplitString(string, separator)
+function KFSplitString(string, separator)
   local separator, fields = separator or "?", {}
   local pattern = string.format("([^%s]+)", separator)
   string:gsub(pattern, function(c) fields[#fields+1] = c end)
@@ -214,6 +340,9 @@ function fireSubarsenal(seat, subarsenal, gunName, gun)
 	
     for _, sound in ipairs(gun.playSounds or {}) do
       animator.playSound(sound)
+    end
+    for _, emitter in ipairs(gun.burstParticleEmitters or {}) do
+      animator.burstParticleEmitter(emitter)
     end
     for animation, state in pairs(gun.setAnimationStates or {}) do
       animator.setAnimationState(animation, type(state) == "table" and state[1] or state,type(state) == "table" and state[2] or false)

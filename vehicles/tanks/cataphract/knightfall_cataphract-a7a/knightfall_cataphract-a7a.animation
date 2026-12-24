@@ -1,0 +1,455 @@
+{
+	"animatedParts" : {
+		"stateTypes" : {
+			"body" : {
+				"priority" : 1,
+				"default" : "idle",
+				"states" : {
+					"idle" : {
+						"properties": {
+							"particleEmittersOff": [ "tracksSmoke" ]
+						}
+					},
+					"movement" : {
+						"frames" : 4,
+						"cycle" : 0.3,
+						"mode" : "loop",
+						"properties": {
+							"particleEmittersOn": [ "tracksSmoke" ]
+						}
+					}
+				}
+			},
+		  
+			"cannon" : {
+				"priority" : 1,
+				"default" : "idle",
+				"states" : {
+					"idle" : {
+						"properties": {
+							"particleEmittersOff": [ "cannonSmoke" ]
+						}
+					},
+					"fire" : {
+						"frames" : 5,
+						"cycle" : 0.25,
+						"mode" : "transition",
+						"transition" : "overheating",
+						"frameProperties":{
+							"immediateSound":[ "/sfx/gun/knightfall_heavylaser_gunfire2.ogg", "/sfx/melee/tesla_shock_kill.ogg" ]
+						},
+						"properties": {
+							"particleEmittersOn": [ "cannonSmoke" ]
+						}
+					},
+					"overheating" : {
+						"frames" : 4,
+						"cycle" : 0.8,
+						"mode" : "transition",
+						"transition" : "idle",
+						"persistentSound": "/sfx/other/knightfall_overheating.ogg",
+						"properties": {
+							"particleEmittersOn": [ "cannonSmoke" ]
+						}
+					}
+				}
+			},
+			
+			"coaxial" : {
+				"priority" : 1,
+				"default" : "idle",
+				"states" : {
+					"idle" : {},
+					"fire" : {
+						"frames" : 2,
+						"cycle" : 0.1,
+						"mode" : "transition",
+						"transition" : "idle"
+					}
+				}
+			}
+		},
+
+		"parts" : {
+			"body" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"seatOffset" : [-2.25, -1],
+					"zLevel" : 1
+				},
+				"partStates" : {
+					"body" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/body.png:idle"
+							}
+						},
+						"movement" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/body.png:movement.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"body-fullbright" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"fullbright" : true,
+					"zLevel" : 2
+				},
+				"partStates" : {
+					"body" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/body-lit.png:idle"
+							}
+						},
+						"movement" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/body-lit.png:movement.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"tracks" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"zLevel" : 3
+				},
+				"partStates" : {
+					"body" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/tracks.png:<trackFrame>"
+							}
+						},
+						"movement" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/tracks.png:<trackFrame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"cannon" : {
+				"properties" : {
+					"offset" : [14.375, -0.4375],
+					"transformationGroups" : [ "rotation", "cannon" ],
+					"rotationCenter" : [-11.375, 0.0],
+					"fireOffset" : [2.5, 0],
+					"zLevel" : 4
+				},
+				"partStates" : {
+					"cannon" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:idle"
+							}
+						},
+						"fire" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:fire.<frame>"
+							}
+						},
+						"overheating" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:overheating.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"cannon-fullbright" : {
+				"properties" : {
+					"offset" : [14.375, -0.4375],
+					"transformationGroups" : [ "rotation", "cannon" ],
+					"zLevel" : 5,
+					"fullbright" : true
+				},
+				"partStates" : {
+					"cannon" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:idle"
+							}
+						},
+						"fire" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:fire.<frame>"
+							}
+						},
+						"overheating" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:overheating.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"coaxial" : {
+				"properties" : {
+					"offset" : [14.375, -0.4375],
+					"transformationGroups" : [ "rotation", "coaxial" ],
+					"rotationCenter" : [-11.375, 0.0],
+					"fireOffset" : [-7.875, -0.125],
+					"zLevel" : 6,
+					"fullbright" : true
+				},
+				"partStates" : {
+					"coaxial" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/coaxial/coaxial.png:idle"
+							}
+						},
+						"fire" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/coaxial/coaxial.png:fire.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"bodyfront" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"zLevel" : 6,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front.png"
+				}
+			},
+			
+			"bodyfront-fullbright" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"zLevel" : 7,
+					"fullbright" : true,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front-lit.png"
+				}
+			}
+		}
+	},
+
+	"transformationGroups" : {
+		"cannon" : {
+			"interpolated" : true
+		},
+		"coaxial" : {
+			"interpolated" : true
+		},
+		"turret" : {
+			"interpolated" : true
+		},
+		"rotation" : {
+			"interpolated" : true
+		}
+	},
+
+	"effects" : {
+		"blink" : {
+			"type" : "flash",
+			"time" : 0,
+			"directives" : "fade=ffffff;0.5"
+		}
+	},
+
+	"particleEmitters" : {
+		"damageShards" : {
+			"transformationGroups" : [],
+			"emissionRate" : 0.0,
+			"burstCount"  : 30,
+			"offsetRegion" : [-2.5, -1.875, 2.5, 0.5],
+			"particles" : [
+				{
+					"particle" :  {
+						"type" : "animated",
+						"animation" : "/animations/shards/generatorshard.animation",
+						"initialVelocity" : [0.0, 15.0],
+						"finalVelocity" : [0.0, -60.0],
+						"approach" : [0.3, 60],
+						"timeToLive" : 1.0,
+						"layer" : "middle",
+						"collidesForeground" : true,
+						"variance" : {
+							"initialVelocity" : [16, 5],
+							"finalVelocity" : [0, 20],
+							"rotation" : 180,
+							"angularVelocity" : 180
+						}
+					}
+				},
+				{ 
+					"particle" : "fireshard"
+				}
+			]
+		},
+		"tracksSmoke" : {
+			"transformationGroups" : [ "rotation" ],
+			"offsetRegion" : [-6.125, -4.75, 5.75, -4.75],
+			"emissionRate" : 8,
+			"particles" : [
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/dusttest/dusttest.animation",
+						"initialVelocity" : [-5, 5],
+						"size" : 0.75,
+						"fade" : 0.25,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"initialVelocity" : [5, 5],
+							"size" : 1,
+							"layer" : "middle"
+						}
+					}
+				},
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/dusttest/dusttest.animation",
+						"initialVelocity" : [-5, 5],
+						"size" : 0.75,
+						"fade" : 0.25,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"initialVelocity" : [5, 5],
+							"size" : 1,
+							"layer" : "middle"
+						}
+					}
+				},
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/groundmist/groundmist.animation",
+						"approach" : [1, 1],
+						"size" : 3,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"position" : [5, 5],
+							"initialVelocity" : [1, 1],
+							"size" : 2,
+							"layer" : "middle"
+						}
+					}
+				}
+			]
+		},
+		"muzzleFlash" : {
+			"transformationGroups" : [ "rotation", "cannon" ],
+			"offsetRegion" : [15.875, -0.6875, 17.875, -0.1875],
+			"burstCount" : 12,
+			"particles" : [
+				{ "particle" : "rocketbarrelpuff" }
+			]
+		},
+		"muzzleFlash-coaxial" : {
+			"transformationGroups" : [ "rotation", "coaxial" ],
+			"offsetRegion" : [5.875, -0.6875, 7.875, -0.1875],
+			"burstCount" : 2,
+			"particles" : [
+				{ "particle" : "knightfall_plasmaparticle" },
+				{ "particle" : "knightfall_plasmaparticle2" },
+				{ "particle" : "rocketbarrelpuff" },
+				{ "particle" : "rocketbarrelpuff" }
+			]
+		},
+		"cannonSmoke" : {
+			"transformationGroups" : [ "rotation", "cannon" ],
+			"offsetRegion" : [7.875, -0.6875, 15.875, -0.1875],
+			"emissionRate" : 12,
+			"particles" : [
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/knightfall_fadedsmoke/knightfall_fadedsmoke.animation",
+						"initialVelocity" : [-5, 15],
+						"size" : 0.75,
+						"fade" : 0.25,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"initialVelocity" : [5, 15],
+							"size" : 1,
+							"layer" : "middle"
+						}
+					}
+				},
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/knightfall_fadedsmoke/knightfall_fadedsmoke.animation",
+						"initialVelocity" : [-5, 15],
+						"size" : 0.75,
+						"fade" : 0.25,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"initialVelocity" : [5, 15],
+							"size" : 1,
+							"layer" : "middle"
+						}
+					}
+				},
+				{
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/groundmist/groundmist.animation",
+						"approach" : [1, 1],
+						"size" : 3,
+						"timeToLive" : 0.4,
+						"layer" : "middle",
+						"variance" : {
+							"position" : [5, 5],
+							"initialVelocity" : [1, 1],
+							"size" : 2,
+							"layer" : "middle"
+						}
+					}
+				}
+			]
+		}
+	},
+
+	"sounds" : {
+		"explode" : [
+			"/sfx/gun/grenadeblast_small_fire1.ogg",
+			"/sfx/gun/grenadeblast_small_fire2.ogg",
+			"/sfx/gun/grenadeblast_small_fire3.ogg"
+		],
+
+		"engineStart" : [ 
+			"/sfx/objects/airlock_close.ogg" 
+		],
+		"engineLoop" : [ 
+			"/sfx/other/knightfall_tankidle.ogg" 
+		],
+		"engineDrive" : [ 
+			"/sfx/other/knightfall_tankengine-charge.ogg" 
+		],
+
+		"fire" : [ 
+			"/sfx/gun/knightfall_heavyplasma-gunfire2.ogg"
+		],
+		"fire-coaxial" : [ 
+			"/sfx/gun/knightfall_plasma-gunfire4.ogg"
+		]
+	},
+
+	"lights" : {}
+}

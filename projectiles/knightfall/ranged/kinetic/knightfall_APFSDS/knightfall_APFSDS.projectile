@@ -1,0 +1,278 @@
+{
+  "projectileName" : "knightfall_APFSDS",
+  "image" : "image2.png",
+  
+  "animationCycle" : 0.25,
+  "frameNumber" : 1,
+  "lightColor" : [150, 200, 230],
+  "fullbright" : true,
+  "emitters" : [],
+  
+  "power" : 1000,
+  "speed" : 800,
+  "piercing" : true,
+  "physics" : "bullet",
+  "damageKind" : "knightfall_physical",
+  "damageType" : "ignoresdef",
+  "knockback" : 50,
+  "statusEffects" : [ "knightfall_maxhealthdamage_15" ],
+  
+  "actionOnReap" : [
+	{
+      "action" : "config",
+      "file" : "/projectiles/knightfall/explosions/general/knightfall_explosion/knightfall_railgunexplosion.config"
+    },
+    {
+      "action" : "config",
+      "file" : "/projectiles/explosions/bulletexplosion/bulletexplosion.config"
+    },
+    {
+      "action" : "sound",
+      "options" : [ "/sfx/explosions/knightfall_kinetichit.ogg" ]
+    },
+	{
+      "action" : "loop",
+      "count" : 6,
+      "body" : [
+        {
+          "action" : "particle",
+          "specification" : {
+            "type" : "ember",
+            "size" : 1.0,
+            "color" : [245, 160, 65, 245],
+            "light" : [65, 55, 20],
+            "fullbright" : true,
+            "destructionTime" : 0.2,
+            "destructionAction" : "shrink",
+            "fade" : 0.9,
+            "initialVelocity" : [0, 5],
+            "finalVelocity" : [0.0, -50.0],
+            "approach" : [0, 30],
+            "timeToLive" : 0.0,
+            "layer" : "middle",
+            "variance" : {
+              "position" : [0.25, 0.25],
+              "size" : 0.5,
+              "initialVelocity" : [10, 10],
+              "timeToLive" : 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 0
+    },
+    {
+      "action" : "projectile",
+      "type" : "knightfall_bulletimpactspark",
+      "fuzzAngle" : 90,
+      "inheritDamageFactor" : 0,
+      "angleAdjust" : 180
+    },
+	{
+      "action": "loop",
+	  "count": 8,
+      "body": [ "spark" ]
+    },
+	{
+      "action" : "loop",
+      "count" : 20,
+      "body" : [
+        {
+          "action" : "particle",
+          "specification" : {
+            "type" : "ember",
+            "size" : 1,
+            "color" : [253, 209, 77, 255],
+            "light" : [128, 0, 0],
+            "fullbright" : true,
+			"destructionTime" : 0.25,
+            "destructionAction" : "shrink",
+            "initialVelocity" : [0, 40],
+            "finalVelocity" : [0.0, -100.0],
+            "approach" : [0, 60],
+            "timeToLive" : 1,
+            "layer" : "middle",
+            "variance" : {
+			  "position" : [1, 1],
+			  "size" : 1.5,
+              "initialVelocity" : [10, 10],
+			  "timeToLive" : 1
+            }
+          }
+        }
+      ]
+    },
+	{
+      "action" : "loop",
+      "count" : 20,
+      "body" : [
+        {
+          "action" : "particle",
+          "specification" : {
+            "type" : "ember",
+            "size" : 0.5,
+            "color" : [218, 46, 2, 255],
+            "light" : [128, 0, 0],
+            "fullbright" : true,
+			"destructionTime" : 0.25,
+            "destructionAction" : "shrink",
+            "initialVelocity" : [0, 40],
+            "finalVelocity" : [0.0, -100.0],
+            "approach" : [0, 60],
+            "timeToLive" : 1,
+            "layer" : "middle",
+            "variance" : {
+			  "position" : [1, 1],
+			  "size" : 0.75,
+              "initialVelocity" : [10, 10],
+			  "timeToLive" : 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "actionOnDamage" : [
+	{
+      "action" : "config",
+      "file" : "/projectiles/knightfall/explosions/general/knightfall_explosion/knightfall_railgunimpact.config"
+    }
+  ],
+  "periodicActions" : [
+	{
+      "time" : 0,
+      "repeat" : true,
+      "action" : "particle",
+      "rotate" : true,
+      "specification" : {
+        "type" : "animated",
+        "image" : "/animations/knightfall_wavering/knightfall_wavering.animation",
+        "position" : [-6, 0],
+        "layer" : "back",
+        "timeToLive" : 0.2,
+        "destructionTime" : 0
+      }
+    }
+  ],
+  
+  "scripts" : [
+    "/scripts/projectiles/knightfall_neb-actionondamage.lua",
+    "/scripts/projectiles/knightfall_pat-streaks.lua"
+  ],
+  "scriptDelta" : 1.0,
+  
+  "streakActions" : [
+    {
+      "action" : "particle",
+      "rotate" : true,
+      "specification" : {
+        "type" : "streak",
+        "layer" : "back",
+        "fullbright" : true,
+        "destructionAction" : "shrink",
+        "size" : 4,
+        "color" : [164, 81, 196, 50],
+        "collidesForeground" : false,
+        "length" : 80,
+        "position" : [16, 0],
+        "timeToLive" : 0.01,
+        "destructionTime" : 0.2,
+        "initialVelocity" : [0.5, 0]
+      }
+    },
+	{
+      "action" : "particle",
+      "rotate" : true,
+      "specification" : {
+        "type" : "streak",
+        "layer" : "back",
+        "fullbright" : true,
+        "destructionAction" : "shrink",
+        "size" : 2,
+        "color" : [210, 156, 231, 200],
+        "collidesForeground" : false,
+        "length" : 80,
+        "position" : [16, 0],
+        "timeToLive" : 0.01,
+        "destructionTime" : 0.05,
+        "initialVelocity" : [0.5, 0]
+      }
+    }
+  ]
+}
