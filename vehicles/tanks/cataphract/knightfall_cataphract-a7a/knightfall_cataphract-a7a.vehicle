@@ -62,11 +62,13 @@
 					"aimAngleMinMax" : [-10, 20],
 					"animationPart" : "cannon",
 
-					"fireTime" : 5.5,
+					"fireTime" : 6,
 					"inaccuracy" : 0,
 					"projectileCount" : 1,
 					"projectileType" : [ "knightfall_APFSDS" ],
 					"projectileParams" : {},
+					
+					"recoil" : { "pitch" : 2.5, "pitchTime" : 1.2 },
 
 					"playSounds" : [ "fire" ],
 					"burstParticleEmitters" : [ "muzzleFlash", "cannonSmoke" ],

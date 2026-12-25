@@ -6,6 +6,9 @@
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
 
+--Share of a recoil's duration spent rising to its peak, the rest is the ease back to level
+local KF_RECOIL_RISE = 0.25
+
 function init(dt)
   self.levelApproachFactor = config.getParameter("levelApproachFactor")
   self.angleApproachFactor = config.getParameter("angleApproachFactor")
@@ -49,8 +52,9 @@ function init(dt)
   self.emptyHitbox = {normal = emptyPoly, mirrored = emptyPoly and KFMirrorPoly(emptyPoly)}
   self.occupiedHitbox = {normal = occupiedPoly, mirrored = occupiedPoly and KFMirrorPoly(occupiedPoly)}
   self.flipped = false
+  self.recoilKick = 0
 
-  --Unstick: optional stall detector that hops the tank over small ledges it has snagged on
+  --Unstick: Optional stall detector that hops the tank over small ledges it has snagged on
   --Off unless the vehicle config has an "unstick" block with "enabled" set to true
   self.unstick = nil
   self.stallDirection = 0
@@ -85,6 +89,11 @@ function update(dt)
   self.currentFrame = math.abs(((self.currentFrame + (trackVelocity * dt / self.trackFrameCycle)) % self.trackFrames) * ((trackVelocity > 0) and 1 or -1))
   animator.setGlobalTag("trackFrame", math.floor(self.currentFrame) + 1)
 
+  --Recoil kick for this tick (stays 0 unless a gun with a "recoil" block has fired)
+  local recoilKick = KFRecoilKick(dt)
+  local recoilChanged = recoilKick ~= self.recoilKick
+  self.recoilKick = recoilKick
+
   --If at world limit terminate vehicle
   if mcontroller.atWorldLimit() then
     vehicle.destroy()
@@ -118,6 +127,9 @@ function update(dt)
     vehicle.setDamageTeam({type = "passive"})
     mcontroller.applyParameters(self.movementSettings)
     updateHitbox(false)
+    if recoilChanged then
+      KFApplyTilt()
+    end
     vehicle.setInteractive(true)
   end
   self.lastDriver = driver
@@ -169,8 +181,7 @@ function updateMovement()
   self.driving = driving
 
   mcontroller.setRotation(self.angle)
-  animator.resetTransformationGroup("rotation")
-  animator.rotateTransformationGroup("rotation", flipped and -self.angle or self.angle)
+  KFApplyTilt()
 
   KFUnstick(moveDir)
 end
@@ -252,6 +263,47 @@ function KFUnstickClear(height)
     world.debugPoly(worldPoly, clear and {0, 255, 0, 255} or {255, 0, 0, 255})
   end
   return clear
+end
+
+--Rotate the hull sprites by the terrain tilt plus the recoil kick (the kick is visual only)
+--The kick is nose-up when positive in both facings, because the group is mirrored when flipped
+function KFApplyTilt()
+  animator.resetTransformationGroup("rotation")
+  animator.rotateTransformationGroup("rotation", (self.flipped and -self.angle or self.angle) + self.recoilKick)
+end
+
+--Advances every running gun recoil and returns the combined hull pitch in radians
+function KFRecoilKick(dt)
+  local kick = 0
+  for _, arsenal in pairs(self.weaponry) do
+    for _, subArsenal in pairs(arsenal) do
+      for _, gun in pairs(subArsenal) do
+        if gun.recoilElapsed then
+          gun.recoilElapsed = gun.recoilElapsed + dt
+          if gun.recoilElapsed >= gun.recoilDuration then
+            gun.recoilElapsed = nil
+            gun.recoilLevel = 0
+          else
+            gun.recoilLevel = KFRecoilShape(gun.recoilElapsed, gun.recoilDuration)
+            kick = kick + gun.recoilLevel * math.rad(gun.recoil.pitch)
+          end
+        end
+      end
+    end
+  end
+  return kick
+end
+
+--Recoil curve from 0 to 1: a quick rise to the peak, then a smooth ease back to level
+function KFRecoilShape(elapsed, duration)
+  local riseTime = duration * KF_RECOIL_RISE
+  if elapsed >= duration then
+    return 0
+  elseif elapsed < riseTime then
+    return math.sin(elapsed / riseTime * math.pi / 2)
+  end
+  local fall = (elapsed - riseTime) / (duration - riseTime)
+  return 0.5 + 0.5 * math.cos(fall * math.pi)
 end
 
 function minimumSpringDistance(points)
@@ -343,6 +395,13 @@ function fireSubarsenal(seat, subarsenal, gunName, gun)
     end
     for _, emitter in ipairs(gun.burstParticleEmitters or {}) do
       animator.burstParticleEmitter(emitter)
+    end
+
+    --Recoil: Pitch the hull. A kick that is still running is continued from its current level, so rapid fire doesn't snap the hull back
+    if gun.recoil and gun.recoil.pitch and gun.recoil.pitch ~= 0 then
+      gun.recoilDuration = math.max(gun.recoil.pitchTime or 0.8, 0.05)
+      local level = math.min(math.max(gun.recoilLevel or 0, 0), 1)
+      gun.recoilElapsed = gun.recoilDuration * KF_RECOIL_RISE * (2 / math.pi) * math.asin(level)
     end
     for animation, state in pairs(gun.setAnimationStates or {}) do
       animator.setAnimationState(animation, type(state) == "table" and state[1] or state,type(state) == "table" and state[2] or false)

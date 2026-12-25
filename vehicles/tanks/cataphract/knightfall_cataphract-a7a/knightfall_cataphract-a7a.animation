@@ -48,6 +48,9 @@
 						"mode" : "transition",
 						"transition" : "idle",
 						"persistentSound": "/sfx/other/knightfall_overheating.ogg",
+						"frameProperties":{
+							"immediateSound":[ "/sfx/other/knightfall_tankrailgun-reload.ogg" ]
+						},
 						"properties": {
 							"particleEmittersOn": [ "cannonSmoke" ]
 						}
