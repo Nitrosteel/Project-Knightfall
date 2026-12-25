@@ -1,7 +1,7 @@
 -- Original script by Nebulox.
 -- Modified by Nitrosteel, using Claude Sonnet 5.5.
 --
--- Last edited on 12/23/2026
+-- Last edited on 12/25/2026
 
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
@@ -9,19 +9,19 @@ require "/scripts/util.lua"
 --Share of a recoil's duration spent rising to its peak, the rest is the ease back to level
 local KF_RECOIL_RISE = 0.25
 
-function init(dt)
+function init()
   self.levelApproachFactor = config.getParameter("levelApproachFactor")
   self.angleApproachFactor = config.getParameter("angleApproachFactor")
   self.maxGroundSearchDistance = config.getParameter("maxGroundSearchDistance")
   self.maxAngle = config.getParameter("maxAngle") * math.pi / 180
   self.backSpringPositions = config.getParameter("backSpringPositions")
   self.frontSpringPositions = config.getParameter("frontSpringPositions")
-  
+
   --STATS
   self.materialKind = config.getParameter("materialKind", {})
   self.stats = config.getParameter("stats", {})
   self.weaponry = config.getParameter("weaponry", {})
-  
+
   --Assume maxhealth
   if not (storage.health) then
     local startHealthFactor = config.getParameter("startHealthFactor")
@@ -31,18 +31,23 @@ function init(dt)
     else
        storage.health = math.min(startHealthFactor * self.stats.health, self.stats.health)
     end
-    --animator.setAnimationState("movement", "warpInPart1")
   end
-  
+
   self.currentFrame = 1
   self.trackFrames = config.getParameter("trackFrames", 4)
   self.trackFrameCycle = config.getParameter("trackFrameCycle", 4)
   animator.setGlobalTag("trackFrame", self.currentFrame)
-  
+
   self.moveSpeed = config.getParameter("moveSpeed")
   self.groundForce = config.getParameter("groundForce")
-  self.jumpSpeed = config.getParameter("jumpSpeed")
-  
+
+  --Optional acceleration and deceleration (speed gained or lost per second, acceleration tops out at moveSpeed)
+  --Without them the tank jumps straight to full speed and stops at once
+  self.acceleration = config.getParameter("acceleration")
+  self.deceleration = config.getParameter("deceleration")
+  self.driveSpeed = 0
+  self.lastMoveDir = 0
+
   self.movementSettings = config.getParameter("movementSettings")
   self.occupiedMovementSettings = config.getParameter("occupiedMovementSettings")
 
@@ -54,7 +59,7 @@ function init(dt)
   self.flipped = false
   self.recoilKick = 0
 
-  --Unstick: Optional stall detector that hops the tank over small ledges it has snagged on
+  --Unstick: optional stall detector that hops the tank over small ledges it has snagged on
   --Off unless the vehicle config has an "unstick" block with "enabled" set to true
   self.unstick = nil
   self.stallDirection = 0
@@ -77,7 +82,6 @@ function init(dt)
 
   self.aimDirection = 1
   self.angle = 0
-  self.fireInterval = config.getParameter("fireInterval")
 
   self.driving = false
   self.lastDriver = nil
@@ -86,7 +90,7 @@ end
 function update(dt)
   --Track speed is measured relative to the way the tank faces, so forward always plays the forward animation
   local trackVelocity = mcontroller.xVelocity() * (self.flipped and -1 or 1)
-  self.currentFrame = math.abs(((self.currentFrame + (trackVelocity * dt / self.trackFrameCycle)) % self.trackFrames) * ((trackVelocity > 0) and 1 or -1))
+  self.currentFrame = (self.currentFrame + trackVelocity * dt / self.trackFrameCycle) % self.trackFrames
   animator.setGlobalTag("trackFrame", math.floor(self.currentFrame) + 1)
 
   --Recoil kick for this tick (stays 0 unless a gun with a "recoil" block has fired)
@@ -98,20 +102,20 @@ function update(dt)
   if mcontroller.atWorldLimit() then
     vehicle.destroy()
     sb.logInfo("%s, vehicle at world limit!", config.getParameter("name", "Unknown Tank"))
-	return
+    return
   end
-  
+
   --If health is zero, fucking die
   if storage.health <= 0 then
     animator.burstParticleEmitter("damageShards")
     animator.playSound("explode")
     vehicle.destroy()
   end
-  
+
   local driver = vehicle.entityLoungingIn("drivingSeat")
   if driver then
     updateMovement()
-	
+
     if self.lastDriver == nil then
       animator.playSound("engineStart")
       animator.playSound("engineLoop", -1)
@@ -119,26 +123,29 @@ function update(dt)
 
     vehicle.setDamageTeam(world.entityDamageTeam(driver))
     mcontroller.applyParameters(self.occupiedMovementSettings)
-    updateHitbox(true)
+    KFUpdateHitbox(true)
     vehicle.setInteractive(false)
   else
     animator.stopAllSounds("engineLoop")
     self.stallDirection = 0
+    self.lastMoveDir = 0
+    self.driveSpeed = 0
     vehicle.setDamageTeam({type = "passive"})
     mcontroller.applyParameters(self.movementSettings)
-    updateHitbox(false)
+    KFUpdateHitbox(false)
     if recoilChanged then
       KFApplyTilt()
     end
     vehicle.setInteractive(true)
   end
   self.lastDriver = driver
-  
+
   updateWeapons()
 end
 
 function updateMovement()
-  self.aimDirection = (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) > 0 and 1 or (world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]) < 0 and -1 or 0
+  local aimOffset = world.distance(vehicle.aimPosition("drivingSeat"), mcontroller.position())[1]
+  self.aimDirection = aimOffset > 0 and 1 or aimOffset < 0 and -1 or 0
   local flipped = self.aimDirection < 0
   animator.setFlipped(flipped)
   self.flipped = flipped
@@ -153,7 +160,7 @@ function updateMovement()
     self.angle = self.angle + math.atan(levelDifference * self.levelApproachFactor)
     self.angle = math.min(math.max(self.angle, -self.maxAngle), self.maxAngle)
   end
-	
+
   local moveDir = 0
   if vehicle.controlHeld("drivingSeat", "right") then
     moveDir = moveDir + 1
@@ -169,7 +176,8 @@ function updateMovement()
       animator.setAnimationState("body", "idle")
     end
   end
-  local xVel = vec2.rotate({moveDir * self.moveSpeed, 0}, self.angle)[1] -----------------------------------------------ADJUST SO YOU CAN CLIMB
+  --Horizontal share of the drive speed along the tilted hull
+  local xVel = vec2.rotate({KFDriveSpeed(moveDir), 0}, self.angle)[1]
   mcontroller.approachXVelocity(xVel, self.groundForce)
 
   local driving = moveDir ~= 0
@@ -196,7 +204,7 @@ function KFMirrorPoly(poly)
 end
 
 --Apply the collision poly that matches the way the tank is facing
-function updateHitbox(occupied)
+function KFUpdateHitbox(occupied)
   local hitbox = occupied and self.occupiedHitbox or self.emptyHitbox
   local poly = self.flipped and hitbox.mirrored or hitbox.normal
   if poly then
@@ -229,7 +237,7 @@ function KFUnstick(moveDir)
 
   --Window finished: did the tank travel far enough to count as moving?
   local travelled = vec2.mag(world.distance(mcontroller.position(), self.stallOrigin))
-  local required = self.moveSpeed * settings.stallSpeedFraction * settings.stallTime
+  local required = math.abs(self.driveSpeed) * settings.stallSpeedFraction * settings.stallTime
   self.stallTimer = 0
   self.stallOrigin = mcontroller.position()
   if travelled >= required or self.unstickCooldown > 0 then
@@ -244,6 +252,7 @@ function KFUnstick(moveDir)
   --Launch speed that peaks at stepHeight, with the horizontal speed pushing toward the held key
   local gravity = world.gravity(mcontroller.position()) * ((self.movementSettings and self.movementSettings.gravityMultiplier) or 1)
   mcontroller.setVelocity({moveDir * self.moveSpeed, math.sqrt(2 * gravity * settings.stepHeight)})
+  self.driveSpeed = moveDir * self.moveSpeed --Full speed, so the drive doesn't brake the hop
   self.unstickCooldown = settings.cooldown
   world.debugPoint(mcontroller.position(), {0, 255, 0, 255})
 end
@@ -306,6 +315,49 @@ function KFRecoilShape(elapsed, duration)
   return 0.5 + 0.5 * math.cos(fall * math.pi)
 end
 
+--Target drive speed along the hull for this tick (signed, never above moveSpeed)
+--"acceleration" ramps the speed up and "deceleration" ramps it down once the keys are released
+--Without them the speed jumps straight to full speed, or straight to zero
+function KFDriveSpeed(moveDir)
+  local dt = script.updateDt()
+
+  --Keys released: coast down from the real speed, or stop at once without "deceleration"
+  if moveDir == 0 then
+    if self.deceleration then
+      if self.lastMoveDir ~= 0 then
+        self.driveSpeed = mcontroller.xVelocity()
+      end
+      local step = self.deceleration * dt
+      self.driveSpeed = self.driveSpeed - math.max(-step, math.min(step, self.driveSpeed))
+    else
+      self.driveSpeed = 0
+    end
+    self.lastMoveDir = 0
+    return self.driveSpeed
+  end
+
+  local topSpeed = moveDir * self.moveSpeed
+  if not self.acceleration then
+    self.driveSpeed = topSpeed
+    self.lastMoveDir = moveDir
+    return self.driveSpeed
+  end
+
+  --New press or direction change: carry on from the current speed if already moving that way
+  --(or braking through zero when "deceleration" is set), otherwise start from a standstill
+  if moveDir ~= self.lastMoveDir then
+    local velocity = mcontroller.xVelocity()
+    self.driveSpeed = (velocity * moveDir > 0 or self.deceleration) and velocity or 0
+    self.lastMoveDir = moveDir
+  end
+
+  --Opposing the held direction means braking, otherwise accelerating
+  local rate = (self.driveSpeed * moveDir < 0 and self.deceleration) or self.acceleration
+  local step = rate * dt
+  self.driveSpeed = self.driveSpeed + math.max(-step, math.min(step, topSpeed - self.driveSpeed))
+  return self.driveSpeed
+end
+
 function minimumSpringDistance(points)
   local min = nil
   for _, point in ipairs(points) do
@@ -339,25 +391,24 @@ end
 function updateWeapons()
   for seat, arsenal in pairs(self.weaponry) do
     local aim = vehicle.aimPosition(seat)
-    self[seat.."Entity"] = vehicle.entityLoungingIn(seat)
     for arsenalTrigger, subArsenal in pairs(arsenal) do
       for gunName, gun in pairs(subArsenal) do
         gun.fireTimer = math.max(0, (gun.fireTimer or gun.fireTime) - script.updateDt())
-        
+
         local aimSource = vec2.add(mcontroller.position(), animator.partPoint(gun.animationPart or gunName, "rotationCenter"))
         local mouseDir = vec2.norm(world.distance(aim, aimSource))
-      
+
         local aimAngle = math.atan(mouseDir[2], math.abs(mouseDir[1])) + (self.aimDirection < 0 and self.angle or -self.angle)
         if gun.aimAngleMinMax then
           gun.aimAngle = util.clamp(aimAngle, math.rad(gun.aimAngleMinMax[1]), math.rad(gun.aimAngleMinMax[2]))
         end
-        
+
         local rotCenter = animator.partPoint(gun.animationPart or gunName, "rotationCenter")
         rotCenter[1] = rotCenter[1] * self.aimDirection
         animator.resetTransformationGroup(gun.transGroup or gunName)
         animator.rotateTransformationGroup(gun.transGroup or gunName, gun.aimAngle, rotCenter)
       end
-      
+
       local triggers = KFSplitString(arsenalTrigger, ":")
       local triggersHeld = true
       for _, trigger in ipairs(triggers) do
@@ -367,7 +418,7 @@ function updateWeapons()
       end
       if triggersHeld then
         for gunName, gun in pairs(subArsenal) do
-          fireSubarsenal(seat, subArsenal, gunName, gun)
+          fireSubarsenal(gunName, gun)
         end
       end
     end
@@ -382,14 +433,14 @@ function KFSplitString(string, separator)
   return fields
 end
 
-function fireSubarsenal(seat, subarsenal, gunName, gun)
+function fireSubarsenal(gunName, gun)
   if gun.fireTimer == 0 then
     local gunTip = vec2.add(mcontroller.position(), animator.partPoint(gun.animationPart or gunName, "fireOffset"))
-   
+
     fireProjectile(gun.projectileType, gun.projectileParams, gun.inaccuracy, gunTip, gun.projectileCount, util.wrapAngle(gun.aimAngle - (self.aimDirection < 0 and self.angle or -self.angle)))
-   
+
     gun.fireTimer = gun.fireTime
-	
+
     for _, sound in ipairs(gun.playSounds or {}) do
       animator.playSound(sound)
     end
@@ -397,7 +448,7 @@ function fireSubarsenal(seat, subarsenal, gunName, gun)
       animator.burstParticleEmitter(emitter)
     end
 
-    --Recoil: Pitch the hull. A kick that is still running is continued from its current level, so rapid fire doesn't snap the hull back
+    --Recoil: pitch the hull. A kick that is still running is continued from its current level, so rapid fire doesn't snap the hull back
     if gun.recoil and gun.recoil.pitch and gun.recoil.pitch ~= 0 then
       gun.recoilDuration = math.max(gun.recoil.pitchTime or 0.8, 0.05)
       local level = math.min(math.max(gun.recoilLevel or 0, 0), 1)
@@ -425,7 +476,7 @@ function fireProjectile(projectileType, projectileParams, inaccuracy, firePositi
     if params.timeToLive then
       params.timeToLive = util.randomInRange(params.timeToLive)
     end
-  
+
     projectileId = world.spawnProjectile(
         projectileType,
         firePosition,
@@ -455,7 +506,7 @@ function applyDamage(damageRequest)
   else
     return {}
   end
-  
+
   local elementalStat = root.elementalResistance(damageRequest.damageSourceKind)
   local resistance = self.stats.elementalResistances and self.stats.elementalResistances[elementalStat] or 0.0
   damage = damage - (resistance * damage)
