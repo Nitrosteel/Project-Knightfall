@@ -151,7 +151,7 @@
     },
 	{
       "action" : "loop",
-      "count" : 20,
+      "count" : 30,
       "body" : [
         {
           "action" : "particle",
@@ -163,13 +163,14 @@
             "fullbright" : true,
 			"destructionTime" : 0.25,
             "destructionAction" : "shrink",
+			"position" : [1, 1],
             "initialVelocity" : [0, 40],
             "finalVelocity" : [0.0, -100.0],
             "approach" : [0, 60],
             "timeToLive" : 1,
             "layer" : "middle",
             "variance" : {
-			  "position" : [1, 1],
+			  "position" : [2, 2],
 			  "size" : 1.5,
               "initialVelocity" : [10, 10],
 			  "timeToLive" : 1
@@ -180,7 +181,7 @@
     },
 	{
       "action" : "loop",
-      "count" : 20,
+      "count" : 30,
       "body" : [
         {
           "action" : "particle",
@@ -192,13 +193,14 @@
             "fullbright" : true,
 			"destructionTime" : 0.25,
             "destructionAction" : "shrink",
+			"position" : [1, 1],
             "initialVelocity" : [0, 40],
             "finalVelocity" : [0.0, -100.0],
             "approach" : [0, 60],
             "timeToLive" : 1,
             "layer" : "middle",
             "variance" : {
-			  "position" : [1, 1],
+			  "position" : [2, 2],
 			  "size" : 0.75,
               "initialVelocity" : [10, 10],
 			  "timeToLive" : 1

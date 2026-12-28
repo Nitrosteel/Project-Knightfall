@@ -1,13 +1,36 @@
 -- Original script by Nebulox.
 -- Modified by Nitrosteel, using Claude Sonnet 5.5.
 --
--- Last edited on 12/25/2026
+-- Last edited on 12/28/2026
 
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
 
 --Share of a recoil's duration spent rising to its peak, the rest is the ease back to level
 local KF_RECOIL_RISE = 0.25
+
+--Engine audio states. The names are the "engineAudio" config keys. Where a state has a "next",
+--it hands over to that state once its ramp has finished
+local KF_ENGINE_STATES = {
+  off = {},
+  powerUp = {next = "idle"},
+  idle = {},
+  accelerate = {next = "moving"},
+  moving = {},
+  decelerate = {next = "idle"},
+  powerDown = {next = "off"}
+}
+
+--Starting values for the engine audio levels, replaced by whatever the "engineAudio" config gives
+local KF_ENGINE_DEFAULTS = {
+  off = {volume = 0.0, pitch = 0.5},
+  powerUp = {volume = 0.6, pitch = 1.0, rampTime = 3.0},
+  idle = {volume = 0.6, pitch = 1.0, rampTime = 1.0},
+  accelerate = {volume = 1.0, pitch = 1.5, rampTime = 2.0},
+  moving = {volume = 0.9, pitch = 1.3, rampTime = 1.5},
+  decelerate = {volume = 0.6, pitch = 0.9, rampTime = 1.5},
+  powerDown = {volume = 0.0, pitch = 0.4, rampTime = 3.0}
+}
 
 function init()
   self.levelApproachFactor = config.getParameter("levelApproachFactor")
@@ -80,6 +103,22 @@ function init()
     end
   end
 
+  --Optional engine audio (see KFEngineAudio). Without an "engineAudio" block the original start/loop/drive sounds are used
+  --One looping sound, "engineLoop", has its volume and pitch ramped to the levels of each engine state
+  self.engineAudio = nil
+  self.engineState = "off"
+  self.engineTimer = 0
+  self.graceTimer = nil
+  self.audioHadDriver = false
+  self.moveDir = 0
+  local engineAudio = config.getParameter("engineAudio")
+  if engineAudio then
+    self.engineAudio = {gracePeriod = engineAudio.gracePeriod or 7}
+    for state, defaults in pairs(KF_ENGINE_DEFAULTS) do
+      self.engineAudio[state] = sb.jsonMerge(defaults, engineAudio[state] or {})
+    end
+  end
+
   self.aimDirection = 1
   self.angle = 0
 
@@ -116,7 +155,7 @@ function update(dt)
   if driver then
     updateMovement()
 
-    if self.lastDriver == nil then
+    if self.lastDriver == nil and not self.engineAudio then
       animator.playSound("engineStart")
       animator.playSound("engineLoop", -1)
     end
@@ -126,7 +165,9 @@ function update(dt)
     KFUpdateHitbox(true)
     vehicle.setInteractive(false)
   else
-    animator.stopAllSounds("engineLoop")
+    if not self.engineAudio then
+      animator.stopAllSounds("engineLoop")
+    end
     self.stallDirection = 0
     self.lastMoveDir = 0
     self.driveSpeed = 0
@@ -139,6 +180,7 @@ function update(dt)
     vehicle.setInteractive(true)
   end
   self.lastDriver = driver
+  KFEngineAudio(driver ~= nil, dt)
 
   updateWeapons()
 end
@@ -168,6 +210,7 @@ function updateMovement()
   if vehicle.controlHeld("drivingSeat", "left") then
     moveDir = moveDir - 1
   end
+  self.moveDir = moveDir
 
   if mcontroller.onGround() then
     if math.abs(moveDir) > 0 then
@@ -181,10 +224,12 @@ function updateMovement()
   mcontroller.approachXVelocity(xVel, self.groundForce)
 
   local driving = moveDir ~= 0
-  if driving and not self.driving then
-    animator.playSound("engineDrive", -1)
-  elseif not driving then
-    animator.stopAllSounds("engineDrive", 0.5)
+  if not self.engineAudio then
+    if driving and not self.driving then
+      animator.playSound("engineDrive", -1)
+    elseif not driving then
+      animator.stopAllSounds("engineDrive", 0.5)
+    end
   end
   self.driving = driving
 
@@ -356,6 +401,88 @@ function KFDriveSpeed(moveDir)
   local step = rate * dt
   self.driveSpeed = self.driveSpeed + math.max(-step, math.min(step, topSpeed - self.driveSpeed))
   return self.driveSpeed
+end
+
+--Engine audio: hatch sounds, plus one looping "engineLoop" whose volume and pitch are ramped to each engine state
+--Pressing or releasing the move keys changes the state at once, powerUp / accelerate / decelerate / powerDown
+--hand over to the next state when their ramp has finished
+function KFEngineAudio(hasDriver, dt)
+  local audio = self.engineAudio
+  if not audio then
+    return
+  end
+
+  --Driver enters or exits
+  if hasDriver and not self.audioHadDriver then
+    animator.playSound("hatchClose")
+    self.graceTimer = nil
+    if self.engineState == "off" or self.engineState == "powerDown" then
+      KFEngineSet("powerUp")
+    end
+  elseif not hasDriver and self.audioHadDriver then
+    animator.playSound("hatchOpen")
+    self.graceTimer = audio.gracePeriod
+  end
+  self.audioHadDriver = hasDriver
+
+  if self.engineState == "off" then
+    return
+  end
+
+  --Moving means a move key is held, an empty tank counts as stopped
+  local moving = hasDriver and self.moveDir ~= 0
+  local state = self.engineState
+  if moving and (state == "powerUp" or state == "idle") then
+    KFEngineSet("accelerate")
+  elseif moving and state == "decelerate" then
+    KFEngineSet("moving")
+  elseif not moving and (state == "accelerate" or state == "moving") then
+    KFEngineSet("decelerate")
+  end
+
+  --States that ramp to the next one hand over when their ramp time is up
+  if KF_ENGINE_STATES[self.engineState].next then
+    self.engineTimer = self.engineTimer - dt
+    if self.engineTimer <= 0 then
+      KFEngineSet(KF_ENGINE_STATES[self.engineState].next)
+    end
+  end
+
+  --The engine stays on for the grace period after the driver left
+  if self.graceTimer then
+    self.graceTimer = self.graceTimer - dt
+    if self.graceTimer <= 0 then
+      self.graceTimer = nil
+      KFEngineSet("powerDown")
+    end
+  end
+end
+
+--Ramp the engine sound to the volume and pitch of a state, over that state's rampTime
+--Turning the engine on starts the loop from the "off" levels, going to "off" stops it
+function KFEngineSet(newState)
+  local audio = self.engineAudio
+
+  if self.engineState == "off" then
+    local off = audio.off
+    animator.setSoundVolume("engineLoop", off.volume, 0)
+    animator.setSoundPitch("engineLoop", off.pitch, 0)
+    animator.playSound("engineLoop", -1)
+    animator.setSoundVolume("engineLoop", off.volume, 0)
+    animator.setSoundPitch("engineLoop", off.pitch, 0)
+  end
+
+  self.engineState = newState
+  if newState == "off" then
+    animator.stopAllSounds("engineLoop")
+    self.engineTimer = 0
+    return
+  end
+
+  local settings = audio[newState]
+  animator.setSoundVolume("engineLoop", settings.volume, settings.rampTime)
+  animator.setSoundPitch("engineLoop", settings.pitch, settings.rampTime)
+  self.engineTimer = settings.rampTime
 end
 
 function minimumSpringDistance(points)

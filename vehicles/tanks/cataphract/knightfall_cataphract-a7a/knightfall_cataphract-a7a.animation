@@ -435,15 +435,16 @@
 			"/sfx/gun/grenadeblast_small_fire2.ogg",
 			"/sfx/gun/grenadeblast_small_fire3.ogg"
 		],
-
-		"engineStart" : [ 
-			"/sfx/objects/airlock_close.ogg" 
+		
+		"hatchOpen" : [ 
+			"/sfx/objects/metaldoor_open.ogg" 
 		],
+		"hatchClose" : [ 
+			"/sfx/objects/chest_medium_close.ogg" 
+		],
+		
 		"engineLoop" : [ 
-			"/sfx/other/knightfall_tankidle.ogg" 
-		],
-		"engineDrive" : [ 
-			"/sfx/other/knightfall_tankengine-charge.ogg" 
+			"/sfx/other/knightfall_fusionengine-loop3.ogg"
 		],
 
 		"fire" : [ 
