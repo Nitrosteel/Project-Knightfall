@@ -28,12 +28,12 @@
 	"engineAudio" : {
 		"gracePeriod" : 7,
 		"off" :        { "volume" : 0.0, "pitch" : 0.5 },
-		"powerUp" :    { "volume" : 0.6, "pitch" : 1.5, "rampTime" : 4.0 },
-		"idle" :       { "volume" : 0.6, "pitch" : 1.0, "rampTime" : 1.0 },
-		"accelerate" : { "volume" : 1.5, "pitch" : 1.5, "rampTime" : 2.0 },
-		"moving" :     { "volume" : 0.9, "pitch" : 1.3, "rampTime" : 1.5 },
-		"decelerate" : { "volume" : 0.6, "pitch" : 0.9, "rampTime" : 1.5 },
-		"powerDown" :  { "volume" : 0.0, "pitch" : 0.4, "rampTime" : 3.0 }
+		"powerUp" :    { "volume" : 0.6, "pitch" : 1.5, "rampTime" : 4.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } },
+		"idle" :       { "volume" : 0.6, "pitch" : 1.0, "rampTime" : 1.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } },
+		"accelerate" : { "volume" : 1.5, "pitch" : 1.5, "rampTime" : 2.0, "treads" : { "volume" : 0.6, "pitch" : 0.8 } },
+		"moving" : 	   { "volume" : 0.9, "pitch" : 1.3, "rampTime" : 1.5, "treads" : { "volume" : 0.9, "pitch" : 1.0 } },
+		"decelerate" : { "volume" : 0.6, "pitch" : 0.9, "rampTime" : 1.5, "treads" : { "volume" : 0.5, "pitch" : 0.9 } },
+		"powerDown" :  { "volume" : 0.0, "pitch" : 0.4, "rampTime" : 3.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } }
 	},
 
 	"trackFrames" : 4,
