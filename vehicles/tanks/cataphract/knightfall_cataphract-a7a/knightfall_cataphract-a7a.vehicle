@@ -105,6 +105,34 @@
 					"playSounds" : [ "fire-coaxial" ],
 					"burstParticleEmitters" : [ "muzzleFlash-coaxial" ],
 					"setAnimationStates" : { "coaxial" : "fire" }
+				},
+				"pintle" : {
+					"aimAngleMinMax" : [-10, 50],
+					"animationPart" : "pintle-gun",
+
+					"fireTime" : 0.13,
+					"inaccuracy" : 0.01,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_heavybullet" ],
+					"projectileParams" : {
+						"power" : 34
+					},
+
+					"playSounds" : [ "fire-pintle" ],
+					"burstParticleEmitters" : [ "muzzleFlash-pintleSmoke", "muzzleFlash-pintleCasing" ],
+					"setAnimationStates" : { "pintle" : "fire" }
+				},
+				//Faux weapon used to control the pintle's optics. Must ALWAYS be grouped with pintle when moving weapon blocks.
+				"pintle-optics" : {
+					"aimAngleMinMax" : [-10, 50],
+					"animationPart" : "pintle-optics",
+
+					"fireTime" : 1000,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_invprojectile" ],
+					"projectileParams" : {
+						"timeToLive": 0
+					}
 				}
 			},
 			

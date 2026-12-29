@@ -27,7 +27,8 @@
 				"states" : {
 					"idle" : {
 						"properties": {
-							"particleEmittersOff": [ "cannonSmoke" ]
+							"particleEmittersOff": [ "cannonSmoke" ],
+							"lightsOff" : [ "muzzleFlash" ]
 						}
 					},
 					"fire" : {
@@ -39,7 +40,8 @@
 							"immediateSound":[ "/sfx/gun/knightfall_heavylaser_gunfire2.ogg", "/sfx/melee/tesla_shock_kill.ogg" ]
 						},
 						"properties": {
-							"particleEmittersOn": [ "cannonSmoke" ]
+							"particleEmittersOn": [ "cannonSmoke" ],
+							"lightsOn" : [ "muzzleFlash" ]
 						}
 					},
 					"overheating" : {
@@ -49,6 +51,7 @@
 						"transition" : "idle",
 						"properties": {
 							"particleEmittersOn": [ "cannonSmoke" ],
+							"lightsOff" : [ "muzzleFlash" ],
 							"immediateSound": "/sfx/vehicles/knightfall_tankrailgun-reload.ogg",
 							"persistentSound": "/sfx/other/knightfall_overheating.ogg"
 						}
@@ -60,12 +63,49 @@
 				"priority" : 1,
 				"default" : "idle",
 				"states" : {
-					"idle" : {},
+					"idle" : {
+						"properties": {
+							"lightsOff" : [ "muzzleFlash-coaxial" ]
+						}
+					},
 					"fire" : {
 						"frames" : 2,
 						"cycle" : 0.1,
 						"mode" : "transition",
-						"transition" : "idle"
+						"transition" : "idle",
+						"properties": {
+							"lightsOn" : [ "muzzleFlash-coaxial" ]
+						}
+					}
+				}
+			},
+			
+			"pintle" : {
+				"priority" : 1,
+				"default" : "idle",
+				"states" : {
+					"idle" : {
+						"properties": {
+							"lightsOff" : [ "muzzleFlash-pintle" ]
+						}
+					},
+					"fire" : {
+						"frames" : 1,
+						"cycle" : 0.02,
+						"mode" : "transition",
+						"transition" : "buffer",
+						"properties": {
+							"lightsOn" : [ "muzzleFlash-pintle" ]
+						}
+					},
+					"buffer" : {
+						"frames" : 3,
+						"cycle" : 0.06,
+						"mode" : "transition",
+						"transition" : "idle",
+						"properties": {
+							"lightsOff" : [ "muzzleFlash-pintle" ]
+						}
 					}
 				}
 			}
@@ -222,12 +262,120 @@
 				}
 			},
 			
+			"pintle-optics" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation", "pintle-optics" ],
+					"rotationCenter" : [-1.125, 0.25],
+					"offset" : [-1.3125, 2.125],
+					"zLevel" : 2,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/optics.png"
+				}
+			},
+			
+			"pintle-optics-fullbright" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation", "pintle-optics" ],
+					"offset" : [-1.3125, 2.125],
+					"zLevel" : 3,
+					"fullbright" : true,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/optics-lit.png"
+				}
+			},
+			
+			"pintle-gun" : {
+				"properties" : {
+					"offset" : [-1.3125, 2.125],
+					"transformationGroups" : [ "rotation", "pintle" ],
+					"rotationCenter" : [-0.625, 0.25],
+					"fireOffset" : [4, 0],
+					"zLevel" : -1
+				},
+				"partStates" : {
+					"pintle" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun.png:idle"
+							}
+						},
+						"fire" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun.png:fire.<frame>"
+							}
+						},
+						"buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun.png:buffer.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"pintle-gun-fullbright" : {
+				"properties" : {
+					"offset" : [-1.3125, 2.125],
+					"transformationGroups" : [ "rotation", "pintle" ],
+					"zLevel" : 0,
+					"fullbright" : true
+				},
+				"partStates" : {
+					"pintle" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun-lit.png:idle"
+							}
+						},
+						"fire" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun-lit.png:fire.<frame>"
+							}
+						},
+						"buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/gun-lit.png:buffer.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"pintle-front" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [-1.3125, 2.125],
+					"zLevel" : 0,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/front.png"
+				}
+			},
+			
+			"pintle-back" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [-1.3125, 2.125],
+					"zLevel" : -2,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/pintle/back.png"
+				}
+			},
+			
 			"bodyfront" : {
 				"properties" : {
 					"transformationGroups" : [ "rotation" ],
 					"offset" : [1.625, 0],
-					"zLevel" : 6,
-					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front.png"
+					"zLevel" : 6
+				},
+				"partStates" : {
+					"body" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front.png:idle"
+							}
+						},
+						"movement" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front.png:movement.<frame>"
+							}
+						}
+					}
 				}
 			},
 			
@@ -239,6 +387,38 @@
 					"fullbright" : true,
 					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/front-lit.png"
 				}
+			},
+			
+			"bodyback" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"zLevel" : -4
+				},
+				"partStates" : {
+					"body" : {
+						"idle" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/back.png:idle"
+							}
+						},
+						"movement" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/back.png:movement.<frame>"
+							}
+						}
+					}
+				}
+			},
+			
+			"bodyback-lit" : {
+				"properties" : {
+					"transformationGroups" : [ "rotation" ],
+					"offset" : [1.625, 0],
+					"zLevel" : -3,
+					"fullbright" : true,
+					"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/hull/back-lit.png"
+				}
 			}
 		}
 	},
@@ -248,6 +428,12 @@
 			"interpolated" : true
 		},
 		"coaxial" : {
+			"interpolated" : true
+		},
+		"pintle" : {
+			"interpolated" : true
+		},
+		"pintle-optics" : {
 			"interpolated" : true
 		},
 		"turret" : {
@@ -370,6 +556,35 @@
 				{ "particle" : "rocketbarrelpuff" }
 			]
 		},
+		"muzzleFlash-pintleSmoke" : {
+			"transformationGroups" : [ "rotation", "pintle" ],
+			"offsetRegion" : [2.25, 2.375, 4.25, 2.75],
+			"burstCount" : 2,
+			"particles" : [
+				{ "particle" : "rocketbarrelpuff" }
+			]
+		},
+		"muzzleFlash-pintleCasing" : {
+			"transformationGroups" : [ "rotation", "pintle" ],
+			"particles" : [
+				{ 
+					"offset" : [-2.375, 2.625],
+					"particle" : {
+						"type" : "animated",
+						"animation" : "/animations/knightfall_bigbulletshell/knightfall_bigbulletshell.animation",
+						"initialVelocity" : [-4, 6.0],
+						"finalVelocity" : [-4, -6.0],
+						"approach" : [0, 20],
+						"timeToLive" : 0.9,
+						"layer" : "back",
+						"collidesForeground" : true,
+						"variance" : {
+							"initialVelocity" : [-2, 2.0]
+						}
+					}
+				}
+			]
+		},
 		"cannonSmoke" : {
 			"transformationGroups" : [ "rotation", "cannon" ],
 			"offsetRegion" : [7.875, -0.6875, 15.875, -0.1875],
@@ -453,8 +668,34 @@
 		],
 		"fire-coaxial" : [ 
 			"/sfx/gun/knightfall_plasma-gunfire4.ogg"
-		]
+		],
+		"fire-pintle" : {
+			"pitchMultiplier" : 1,
+			"volume" : 0.60,
+			"pool" : [ "/sfx/gun/knightfall_heavy-gunfire4.ogg" ]
+		}
 	},
 
-	"lights" : {}
+	"lights" : {
+		"muzzleFlash" : {
+			"active" : false,
+			"transformationGroups" : [ "rotation", "cannon" ],
+			"position" : [16.875, -0.4375],
+			"color" : [255, 255, 255]
+		},
+
+		"muzzleFlash-coaxial" : {
+			"active" : false,
+			"transformationGroups" : [ "rotation", "coaxial" ],
+			"position" : [6.875, -0.4375],
+			"color" : [102, 204, 255]
+		},
+		
+		"muzzleFlash-pintle" : {
+			"active" : false,
+			"transformationGroups" : [ "rotation", "pintle" ],
+			"position" : [3.25, 2.625],
+			"color" : [200, 150, 50]
+		}
+	}
 }
