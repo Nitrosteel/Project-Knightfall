@@ -48,13 +48,72 @@
 						"frames" : 4,
 						"cycle" : 0.8,
 						"mode" : "transition",
-						"transition" : "idle",
+						"transition" : "buffer",
 						"properties": {
-							"particleEmittersOn": [ "cannonSmoke" ],
 							"lightsOff" : [ "muzzleFlash" ],
 							"immediateSound": "/sfx/vehicles/knightfall_tankrailgun-reload.ogg",
 							"persistentSound": "/sfx/other/knightfall_overheating.ogg"
 						}
+					},
+					"buffer" : {
+						"frames" : 1,
+						"cycle" : 3.1,
+						"mode" : "transition",
+						"transition" : "charge1",
+						"properties": {
+							"persistentSound": "/sfx/other/knightfall_overheating.ogg"
+						}
+					},
+					"charge1" : {
+						"frames" : 4,
+						"cycle" : 0.2,
+						"mode" : "transition",
+						"transition" : "charge1-buffer",
+						"properties": {
+							"particleEmittersOff": [ "cannonSmoke" ]
+						}
+					},
+					"charge1-buffer" : {
+						"frames" : 1,
+						"cycle" : 0.2,
+						"mode" : "transition",
+						"transition" : "charge2"
+					},
+					"charge2" : {
+						"frames" : 4,
+						"cycle" : 0.2,
+						"mode" : "transition",
+						"transition" : "charge2-buffer"
+					},
+					"charge2-buffer" : {
+						"frames" : 1,
+						"cycle" : 0.1,
+						"mode" : "transition",
+						"transition" : "charge3"
+					},
+					"charge3" : {
+						"frames" : 4,
+						"cycle" : 0.1,
+						"mode" : "transition",
+						"transition" : "charge4"
+					},
+					"charge4" : {
+						"frames" : 4,
+						"cycle" : 0.1,
+						"mode" : "transition",
+						"transition" : "charge5"
+					},
+					"charge5" : {
+						"frames" : 4,
+						"cycle" : 0.05,
+						"mode" : "transition",
+						"transition" : "charge6"
+					},
+					"charge6" : {
+						"frames" : 4,
+						"cycle" : 0.05,
+						"mode" : "transition",
+						"transition" : "idle"
 					}
 				}
 			},
@@ -204,6 +263,51 @@
 							"properties" : {
 								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:overheating.<frame>"
 							}
+						},
+						"buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:idle"
+							}
+						},
+						"charge1" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
+						},
+						"charge1-buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:idle"
+							}
+						},
+						"charge2" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
+						},
+						"charge2-buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:idle"
+							}
+						},
+						"charge3" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
+						},
+						"charge4" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
+						},
+						"charge5" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
+						},
+						"charge6" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun.png:charge.<frame>"
+							}
 						}
 					}
 				}
@@ -231,6 +335,51 @@
 						"overheating" : {
 							"properties" : {
 								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:overheating.<frame>"
+							}
+						},
+						"buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:idle"
+							}
+						},
+						"charge1" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
+							}
+						},
+						"charge1-buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:idle"
+							}
+						},
+						"charge2" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
+							}
+						},
+						"charge2-buffer" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:idle"
+							}
+						},
+						"charge3" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
+							}
+						},
+						"charge4" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
+							}
+						},
+						"charge5" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
+							}
+						},
+						"charge6" : {
+							"properties" : {
+								"image" : "/vehicles/tanks/cataphract/knightfall_cataphract-a7a/railgun/railgun-lit.png:charge.<frame>"
 							}
 						}
 					}
@@ -357,6 +506,16 @@
 				}
 			},
 			
+			"smoke" : {
+				"properties" : {
+					"offset" : [0, 0],
+					"transformationGroups" : [ "rotation", "smoke" ],
+					"rotationCenter" : [-2.875, 0.5],
+					"fireOffset" : [-2.875, 0.5],
+					"zLevel" : 0
+				}
+			},
+			
 			"bodyfront" : {
 				"properties" : {
 					"transformationGroups" : [ "rotation" ],
@@ -434,6 +593,9 @@
 			"interpolated" : true
 		},
 		"pintle-optics" : {
+			"interpolated" : true
+		},
+		"smoke" : {
 			"interpolated" : true
 		},
 		"turret" : {
@@ -673,10 +835,35 @@
 			"pitchMultiplier" : 1,
 			"volume" : 0.60,
 			"pool" : [ "/sfx/gun/knightfall_heavy-gunfire4.ogg" ]
-		}
+		},
+		"fire-smoke" : [ 
+			"/sfx/gun/sniper1.ogg"
+		]
 	},
 
 	"lights" : {
+		"optics-commander" : {
+			"active" : true,
+			"pointLight" : true,
+			"pointBeam" : 2.5,
+			"beamAmbience" : 0.7,
+			"beamAngle": 0,
+			"transformationGroups" : [ "rotation" ],
+			"position" : [4.125, 2],
+			"color" : [36, 77, 139]
+		},
+		
+		"optics-gunner" : {
+			"active" : true,
+			"pointLight" : true,
+			"pointBeam" : 2.5,
+			"beamAmbience" : 0.7,
+			"beamAngle": 0,
+			"transformationGroups" : [ "rotation" ],
+			"position" : [1.75, 1.125],
+			"color" : [36, 77, 139]
+		},
+		
 		"muzzleFlash" : {
 			"active" : false,
 			"transformationGroups" : [ "rotation", "cannon" ],
