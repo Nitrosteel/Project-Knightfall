@@ -20,7 +20,7 @@
 		}
 	},
 
-	"moveSpeed" : 30,
+	"moveSpeed" : 60,
 	"acceleration" : 6,
 	"deceleration" : 20,
 	"groundForce" : 1000,
@@ -63,7 +63,7 @@
 	"unstick" : {
 		"enabled" : true,
 		"stallTime" : 0.2,
-		"stallSpeedFraction" : 0.2,
+		"stallSpeedFraction" : 0.1,
 		"stepHeight" : 1.5,
 		"cooldown" : 0.75
 	},
@@ -125,28 +125,21 @@
 				//Faux weapon used to control the pintle's optics. Must ALWAYS be grouped with pintle when moving weapon blocks.
 				"pintle-optics" : {
 					"aimAngleMinMax" : [-10, 50],
-					"animationPart" : "pintle-optics",
-
-					"fireTime" : 1000,
-					"projectileCount" : 1,
-					"projectileType" : [ "knightfall_invprojectile" ],
-					"projectileParams" : {
-						"timeToLive": 0
-					}
+					"animationPart" : "pintle-optics"
 				}
 			},
 			
 			"Special1" : {
 				"smoke" : {
-					"aimAngleMinMax" : [30, 30],
+					"aimAngleMinMax" : [20, 20],
 
 					"fireTime" : 20,
 					"inaccuracy" : 0.05,
 					
-					"burstCount" : 4,
+					"burstCount" : 2,
                     "burstTime" : 0.1,
 					
-					"projectileCount" : 4,
+					"projectileCount" : 2,
 					"projectileType" : [ "knightfall_smokegrenade_inactive" ],
 					"projectileParams" : {
 						"timeToLive" : 0.5,
@@ -187,11 +180,16 @@
 	},
 
 	"movementSettings" : {
+		"collisionEnabled" : true,
 		"collisionPoly" : [ [-5.75, 0.5], [-6, -1.0], [-9.75, -1.0], [-9.75, -2.375], [-6.625, -5], [10, -5], [12.75, -3.25], [12.875, -2.0], [7.125, -1.0], [6.75, 0.5] ],
+		
+		"airFriction" : 1,
+		"groundFriction" : 50,
+		
 		"mass" : 5,
+		"enableSurfaceSlopeCorrection" : true,
 		"ignorePlatformCollision" : false,
-		"gravityEnabled" : true,
-		"collisionEnabled" : true
+		"gravityEnabled" : true
 	},
 
 	"occupiedMovementSettings" : {

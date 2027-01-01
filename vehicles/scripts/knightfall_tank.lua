@@ -1,7 +1,7 @@
 -- Original script by Nebulox.
 -- Modified by Nitrosteel, using Claude Sonnet 5.5.
 --
--- Last edited on 12/25/2026
+-- Last edited on 12/31/2026 14:16 (UTC+8)
 
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
@@ -541,22 +541,30 @@ end
 function updateWeapons()
   for seat, arsenal in pairs(self.weaponry) do
     local aim = vehicle.aimPosition(seat)
+    local seatOccupied = not not vehicle.entityLoungingIn(seat)
     for arsenalTrigger, subArsenal in pairs(arsenal) do
       for gunName, gun in pairs(subArsenal) do
-        gun.fireTimer = math.max(0, (gun.fireTimer or gun.fireTime) - script.updateDt())
+        --Guns start ready to fire
+        gun.fireTimer = math.max(0, (gun.fireTimer or 0) - script.updateDt())
 
-        local aimSource = vec2.add(mcontroller.position(), animator.partPoint(gun.animationPart or gunName, "rotationCenter"))
-        local mouseDir = vec2.norm(world.distance(aim, aimSource))
+        --Guns follow the cursor while someone sits in their seat. Otherwise they keep their last angle, which starts
+        --at 0 (inside the gun's limits), because an empty seat has no cursor to aim at
+        if seatOccupied and gun.aimAngleMinMax then
+          local aimSource = vec2.add(mcontroller.position(), animator.partPoint(gun.animationPart or gunName, "rotationCenter"))
+          local mouseDir = vec2.norm(world.distance(aim, aimSource))
 
-        local aimAngle = math.atan(mouseDir[2], math.abs(mouseDir[1])) + (self.aimDirection < 0 and self.angle or -self.angle)
-        if gun.aimAngleMinMax then
+          local aimAngle = math.atan(mouseDir[2], math.abs(mouseDir[1])) + (self.aimDirection < 0 and self.angle or -self.angle)
           gun.aimAngle = util.clamp(aimAngle, math.rad(gun.aimAngleMinMax[1]), math.rad(gun.aimAngleMinMax[2]))
+        elseif not gun.aimAngle then
+          gun.aimAngle = KFRestAngle(gun)
         end
 
         local rotCenter = animator.partPoint(gun.animationPart or gunName, "rotationCenter")
         rotCenter[1] = rotCenter[1] * self.aimDirection
         animator.resetTransformationGroup(gun.transGroup or gunName)
         animator.rotateTransformationGroup(gun.transGroup or gunName, gun.aimAngle, rotCenter)
+
+        KFBurstStep(gunName, gun, seatOccupied)
       end
 
       local triggers = KFSplitString(arsenalTrigger, ":")
@@ -575,6 +583,14 @@ function updateWeapons()
   end
 end
 
+--Angle a gun rests at before it has been aimed: 0, kept inside its aim limits
+function KFRestAngle(gun)
+  if not gun.aimAngleMinMax then
+    return 0
+  end
+  return util.clamp(0, math.rad(gun.aimAngleMinMax[1]), math.rad(gun.aimAngleMinMax[2]))
+end
+
 --Separate the string into chunks based on where separator or ? is
 function KFSplitString(string, separator)
   local separator, fields = separator or "?", {}
@@ -583,30 +599,84 @@ function KFSplitString(string, separator)
   return fields
 end
 
+--Fire a gun that is ready. A burst gun ("burstCount" above 1) fires its first shot now and the rest in KFBurstStep
+--The cooldown (fireTime) starts with the burst, a gun with no projectileType only aims and never fires
 function fireSubarsenal(gunName, gun)
-  if gun.fireTimer == 0 then
-    local gunTip = vec2.add(mcontroller.position(), animator.partPoint(gun.animationPart or gunName, "fireOffset"))
+  if gun.fireTimer ~= 0 or gun.burstLeft or not gun.projectileType then
+    return
+  end
 
-    fireProjectile(gun.projectileType, gun.projectileParams, gun.inaccuracy, gunTip, gun.projectileCount, util.wrapAngle(gun.aimAngle - (self.aimDirection < 0 and self.angle or -self.angle)))
+  gun.fireTimer = gun.fireTime or 0
+  KFFireShot(gunName, gun)
+  if (gun.burstCount or 1) > 1 then
+    gun.burstLeft = gun.burstCount - 1
+    gun.burstTimer = gun.burstTime or 0.1
+  end
+end
 
-    gun.fireTimer = gun.fireTime
+--Fires the remaining shots of a burst as their delays pass. A started burst finishes even if the trigger is
+--released, but it is cancelled when the seat is left
+function KFBurstStep(gunName, gun, seatOccupied)
+  if not gun.burstLeft then
+    return
+  end
+  if not seatOccupied then
+    gun.burstLeft = nil
+    return
+  end
 
-    for _, sound in ipairs(gun.playSounds or {}) do
-      animator.playSound(sound)
+  gun.burstTimer = gun.burstTimer - script.updateDt()
+  if gun.burstTimer <= 0 then
+    KFFireShot(gunName, gun)
+    gun.burstLeft = gun.burstLeft - 1
+    if gun.burstLeft > 0 then
+      gun.burstTimer = gun.burstTimer + (gun.burstTime or 0.1)
+    else
+      gun.burstLeft = nil
     end
-    for _, emitter in ipairs(gun.burstParticleEmitters or {}) do
-      animator.burstParticleEmitter(emitter)
-    end
+  end
+end
 
-    --Recoil: pitch the hull. A kick that is still running is continued from its current level, so rapid fire doesn't snap the hull back
-    if gun.recoil and gun.recoil.pitch and gun.recoil.pitch ~= 0 then
-      gun.recoilDuration = math.max(gun.recoil.pitchTime or 0.8, 0.05)
-      local level = math.min(math.max(gun.recoilLevel or 0, 0), 1)
-      gun.recoilElapsed = gun.recoilDuration * KF_RECOIL_RISE * (2 / math.pi) * math.asin(level)
+--Position of a point property (such as fireOffset) on a gun's animation part, or nil if the part or property is missing
+--A missing one is reported once in the log, naming the gun and part, instead of failing on every tick
+function KFGunPoint(gunName, gun, property)
+  local partName = gun.animationPart or gunName
+  local ok, point = pcall(animator.partPoint, partName, property)
+  if not ok or not point then
+    if not gun["missing_" .. property] then
+      gun["missing_" .. property] = true
+      sb.logError("%s: gun '%s' needs a '%s' property on animation part '%s'", config.getParameter("name", "Unknown Tank"), gunName, property, partName)
     end
-    for animation, state in pairs(gun.setAnimationStates or {}) do
-      animator.setAnimationState(animation, type(state) == "table" and state[1] or state,type(state) == "table" and state[2] or false)
-    end
+    return nil
+  end
+  return point
+end
+
+--One shot of a gun: its projectiles, sounds, particles, recoil and animation states
+function KFFireShot(gunName, gun)
+  local fireOffset = KFGunPoint(gunName, gun, "fireOffset")
+  if not fireOffset then
+    return
+  end
+  local gunTip = vec2.add(mcontroller.position(), fireOffset)
+
+  fireProjectile(gun.projectileType, gun.projectileParams, gun.inaccuracy, gunTip, gun.projectileCount, util.wrapAngle(gun.aimAngle - (self.aimDirection < 0 and self.angle or -self.angle)))
+
+  for _, sound in ipairs(gun.playSounds or {}) do
+    animator.playSound(sound)
+  end
+  for _, emitter in ipairs(gun.burstParticleEmitters or {}) do
+    animator.burstParticleEmitter(emitter)
+  end
+
+  --Recoil: pitch the hull. A kick that is still running is continued from its current level, so rapid fire doesn't snap the hull back
+  if gun.recoil and gun.recoil.pitch and gun.recoil.pitch ~= 0 then
+    gun.recoilDuration = math.max(gun.recoil.pitchTime or 0.8, 0.05)
+    local level = math.min(math.max(gun.recoilLevel or 0, 0), 1)
+    gun.recoilElapsed = gun.recoilDuration * KF_RECOIL_RISE * (2 / math.pi) * math.asin(level)
+  end
+  for animation, state in pairs(gun.setAnimationStates or {}) do
+    animator.setAnimationState(animation, type(state) == "table" and state[1] or state,type(state) == "table" and state[2] or false)
   end
 end
 
