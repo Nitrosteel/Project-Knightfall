@@ -331,9 +331,9 @@
 						"cycle" : 1.2,
 						"mode" : "transition",
 						"transition" : "overheating",
-						"persistentSound": "/sfx/other/knightfall_overheating.ogg",
 						"properties": {
-							"particleEmittersOn": [ "laserCannonHeatsink" ]
+							"particleEmittersOn": [ "laserCannonHeatsink" ],
+							"persistentSound": "/sfx/other/knightfall_overheating.ogg"
 						}
 					},
 					"overheating" : {
@@ -1884,11 +1884,11 @@
 		
 		"idle" : {
 			"volume" : 2,
-			"pool" : [ "/sfx/other/knightfall_tankidle.ogg" ]
+			"pool" : [ "/sfx/vehicles/knightfall_tankidle.ogg" ]
 		},
 		"charge" : {
 			"volume" : 1.5,
-			"pool" : [ "/sfx/other/knightfall_tankengine-charge.ogg" ]
+			"pool" : [ "/sfx/vehicles/knightfall_tankengine-charge.ogg" ]
 		},
 
 		"autocannonFire" : {

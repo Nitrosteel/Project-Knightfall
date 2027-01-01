@@ -1,0 +1,197 @@
+{
+	"name" : "knightfall_cataphract-a7a",
+	"script" : "/vehicles/scripts/knightfall_tank.lua",
+
+	"boundBox" : [-5.0, -16.0, 5.0, 5.0],
+	"slaveControlTimeout" : 2.0,
+	"slaveControlHeartbeat" : 1.0,
+	"canBeHit" : true,
+
+	"animation" : "knightfall_cataphract-a7a.animation",
+
+	"loungePositions" : {
+		"drivingSeat" : {
+			"part" : "body",
+			"partAnchor" : "seatOffset",
+			"orientation" : "sit",
+			"statusEffects" : [ "invulnerable" ],
+			"cameraFocus" : true,
+			"directives" : "?addmask=/assetmissing.png"
+		}
+	},
+
+	"moveSpeed" : 60,
+	"acceleration" : 6,
+	"deceleration" : 20,
+	"groundForce" : 1000,
+	
+	"engineAudio" : {
+		"gracePeriod" : 7,
+		"off" :        { "volume" : 0.0, "pitch" : 0.5 },
+		"powerUp" :    { "volume" : 0.6, "pitch" : 1.5, "rampTime" : 4.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } },
+		"idle" :       { "volume" : 0.6, "pitch" : 1.0, "rampTime" : 1.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } },
+		"accelerate" : { "volume" : 1.5, "pitch" : 1.5, "rampTime" : 2.0, "treads" : { "volume" : 0.6, "pitch" : 0.8 } },
+		"moving" : 	   { "volume" : 0.9, "pitch" : 1.3, "rampTime" : 1.5, "treads" : { "volume" : 0.9, "pitch" : 1.0 } },
+		"decelerate" : { "volume" : 0.6, "pitch" : 0.9, "rampTime" : 1.5, "treads" : { "volume" : 0.5, "pitch" : 0.9 } },
+		"powerDown" :  { "volume" : 0.0, "pitch" : 0.4, "rampTime" : 3.0, "treads" : { "volume" : 0.0, "pitch" : 1.0 } }
+	},
+
+	"trackFrames" : 4,
+	"trackFrameCycle" : 1, //Based on speed
+
+	"levelApproachFactor" : 0.02,
+	"angleApproachFactor" : 0.03,
+	"maxGroundSearchDistance" : 8,
+	"maxAngle" : 45,
+
+	"backSpringPositions" : [
+		[-3.0, -1.0],
+		[-8.0, -1.0],
+		[-9.0, -1.0],
+		[-10.0, -1.0],
+		[-11.0, -1.0]
+	],
+
+	"frontSpringPositions" : [
+		[6.0, -1.0],
+		[11.0, -1.0],
+		[12.0, -1.0],
+		[13.0, -1.0],
+		[14.0, -1.0]
+	],
+	
+	"unstick" : {
+		"enabled" : true,
+		"stallTime" : 0.2,
+		"stallSpeedFraction" : 0.1,
+		"stepHeight" : 1.5,
+		"cooldown" : 0.75
+	},
+
+	"weaponry" : {
+		"drivingSeat" : {
+			"PrimaryFire" : {
+				"cannon" : {
+					"aimAngleMinMax" : [-10, 20],
+					"animationPart" : "cannon",
+
+					"fireTime" : 6,
+					"inaccuracy" : 0,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_APFSDS" ],
+					"projectileParams" : {},
+					
+					"recoil" : { "pitch" : 2.5, "pitchTime" : 1.2 },
+
+					"playSounds" : [ "fire" ],
+					"burstParticleEmitters" : [ "muzzleFlash", "cannonSmoke" ],
+					"setAnimationStates" : { "cannon" : "fire" }
+				}
+			},
+			
+			"AltFire" : {
+				"coaxial" : {
+					"aimAngleMinMax" : [-10, 20],
+					"animationPart" : "coaxial",
+
+					"fireTime" : 0.15,
+					"inaccuracy" : 0.005,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_plasmabulletlarge" ],
+					"projectileParams" : {
+						"power" : 10
+					},
+
+					"playSounds" : [ "fire-coaxial" ],
+					"burstParticleEmitters" : [ "muzzleFlash-coaxial" ],
+					"setAnimationStates" : { "coaxial" : "fire" }
+				},
+				"pintle" : {
+					"aimAngleMinMax" : [-10, 50],
+					"animationPart" : "pintle-gun",
+
+					"fireTime" : 0.13,
+					"inaccuracy" : 0.01,
+					"projectileCount" : 1,
+					"projectileType" : [ "knightfall_heavybullet" ],
+					"projectileParams" : {
+						"power" : 34
+					},
+
+					"playSounds" : [ "fire-pintle" ],
+					"burstParticleEmitters" : [ "muzzleFlash-pintleSmoke", "muzzleFlash-pintleCasing" ],
+					"setAnimationStates" : { "pintle" : "fire" }
+				},
+				//Faux weapon used to control the pintle's optics. Must ALWAYS be grouped with pintle when moving weapon blocks.
+				"pintle-optics" : {
+					"aimAngleMinMax" : [-10, 50],
+					"animationPart" : "pintle-optics"
+				}
+			},
+			
+			"Special1" : {
+				"smoke" : {
+					"aimAngleMinMax" : [20, 20],
+
+					"fireTime" : 20,
+					"inaccuracy" : 0.05,
+					
+					"burstCount" : 2,
+                    "burstTime" : 0.1,
+					
+					"projectileCount" : 2,
+					"projectileType" : [ "knightfall_smokegrenade_inactive" ],
+					"projectileParams" : {
+						"timeToLive" : 0.5,
+						"bounces" : 0,
+						"speed" : 100,
+						"power" : 0
+					},
+
+					"playSounds" : [ "fire-smoke" ]
+				}
+			},
+			
+			"Special1:PrimaryFire" : {},
+			
+			"PrimaryFire:AltFire" : {}
+		}
+	},
+
+	//Health and Resistance
+	"materialKind" : "robotic",
+	"stats" : {
+		"health" : 3000,
+		"protection" : 90,
+
+		"knockbackThreshold" : 1.0, //Amount of knockback needed to be considered
+		"grit" : 0.95, //Amount of knockback to negate, 1.0 is all of it
+
+		"elementalResistances" : {
+			"poisonResistance" : 0.5,
+			"iceResistance" : 0.5
+		}
+	},
+
+	"physicsForces" : {
+	},
+
+	"damageSources" : {
+	},
+
+	"movementSettings" : {
+		"collisionEnabled" : true,
+		"collisionPoly" : [ [-5.75, 0.5], [-6, -1.0], [-9.75, -1.0], [-9.75, -2.375], [-6.625, -5], [10, -5], [12.75, -3.25], [12.875, -2.0], [7.125, -1.0], [6.75, 0.5] ],
+		
+		"airFriction" : 1,
+		"groundFriction" : 50,
+		
+		"mass" : 5,
+		"enableSurfaceSlopeCorrection" : true,
+		"ignorePlatformCollision" : false,
+		"gravityEnabled" : true
+	},
+
+	"occupiedMovementSettings" : {
+	}
+}
