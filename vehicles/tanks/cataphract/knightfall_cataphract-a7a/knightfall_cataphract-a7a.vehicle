@@ -11,16 +11,16 @@
 
 	"loungePositions" : {
 		"drivingSeat" : {
-			"part" : "body",
+			"part" : "screenShakeSeat",
 			"partAnchor" : "seatOffset",
 			"orientation" : "sit",
 			"statusEffects" : [ "invulnerable" ],
-			"cameraFocus" : true,
+			"cameraFocus" : false,
 			"directives" : "?addmask=/assetmissing.png"
 		}
 	},
 
-	"moveSpeed" : 60,
+	"moveSpeed" : 30,
 	"acceleration" : 6,
 	"deceleration" : 20,
 	"groundForce" : 1000,
@@ -60,12 +60,43 @@
 		[14.0, -1.0]
 	],
 	
+	//Applies a small force to the tank if it ever gets stuck.
 	"unstick" : {
 		"enabled" : true,
 		"stallTime" : 0.2,
-		"stallSpeedFraction" : 0.1,
+		"stallSpeedFraction" : 0.1, //Uses a fraction of moveSpeed to set the unstick speed.
 		"stepHeight" : 1.5,
 		"cooldown" : 0.75
+	},
+	
+	//CAMERA SHAKE
+	//---
+	//Each shot shakes the screen with a wobble that starts at full strength and fades out.
+	//Set per weapon in its "cameraShake" block.
+	//
+	//Level: Scales every shake at once. 1 = as set, 0 = off.
+	//Group: Name of the animation's shake group. Default "screenShake".
+	//Movement: Optional. Shakes the screen while driving. Remove it to keep the screen still.
+	//Amplitude: Strength of the shake, in blocks. Higher value is stronger.
+	//           Around 0.1 is a faint tremble, 0.7 is a heavy kick. A strong shake also makes your aim wobble.
+	//Frequency: Speed of the wobbling, in cycles per second (Hz). Default 18.
+	//           Low values (8-12) feel like a thud, higher values (20-25) feel like a rattle.
+	//Decay: How quickly the shake fades, per second. Default 5. Higher value means it dies faster.
+	//       It is mostly gone after about 3 / Decay seconds, so 5 lasts around 0.6s and 14 around 0.2s.
+	//VerticalRatio: Optional. How much of the wobble goes up and down compared to side to side. Default 0.62.
+	//---
+	//Tip: For fast-firing guns, use a low Amplitude with a high Decay so the shakes don't pile up.
+	
+	"cameraShake" : {
+		"level" : 1.0,
+		"movement" : { 
+			"amplitude" : 0.06,
+			"frequency" : 20,
+			"verticalRatio" : 0.6,
+			"startSpeed" : 1, //Speed below which the driving shake is zero.
+			"fullSpeed" : 20, //Speed at which it reaches full strength.
+			"response" : 12 //How quickly the shake fades in and out when you start or stop moving. Higher is snappier, and lower is a slower swell.
+		}
 	},
 
 	"weaponry" : {
@@ -82,6 +113,7 @@
 					"projectileParams" : {},
 					
 					"recoil" : { "pitch" : 2.5, "pitchTime" : 1.2 },
+					"cameraShake" : { "amplitude" : 2.0, "frequency" : 16, "decay" : 5 },
 
 					"playSounds" : [ "fire" ],
 					"burstParticleEmitters" : [ "muzzleFlash", "cannonSmoke" ],
@@ -101,6 +133,8 @@
 					"projectileParams" : {
 						"power" : 10
 					},
+					
+					"cameraShake" : { "amplitude" : 0.15, "frequency" : 22, "decay" : 14 },
 
 					"playSounds" : [ "fire-coaxial" ],
 					"burstParticleEmitters" : [ "muzzleFlash-coaxial" ],
@@ -117,6 +151,8 @@
 					"projectileParams" : {
 						"power" : 34
 					},
+					
+					"cameraShake" : { "amplitude" : 0.25, "frequency" : 22, "decay" : 14 },
 
 					"playSounds" : [ "fire-pintle" ],
 					"burstParticleEmitters" : [ "muzzleFlash-pintleSmoke", "muzzleFlash-pintleCasing" ],
@@ -164,8 +200,8 @@
 		"health" : 3000,
 		"protection" : 90,
 
-		"knockbackThreshold" : 1.0, //Amount of knockback needed to be considered
-		"grit" : 0.95, //Amount of knockback to negate, 1.0 is all of it
+		"knockbackThreshold" : 1.0, //Amount of knockback needed to be considered.
+		"grit" : 0.95, //Amount of knockback to negate, 1.0 is all of it.
 
 		"elementalResistances" : {
 			"poisonResistance" : 0.5,
@@ -183,8 +219,9 @@
 		"collisionEnabled" : true,
 		"collisionPoly" : [ [-5.75, 0.5], [-6, -1.0], [-9.75, -1.0], [-9.75, -2.375], [-6.625, -5], [10, -5], [12.75, -3.25], [12.875, -2.0], [7.125, -1.0], [6.75, 0.5] ],
 		
-		"airFriction" : 1,
-		"groundFriction" : 50,
+		//"airFriction" : 1,
+		//"groundFriction" : 50,
+		"liquidFriction" : 10, 
 		
 		"mass" : 5,
 		"enableSurfaceSlopeCorrection" : true,
