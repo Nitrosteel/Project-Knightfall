@@ -1,13 +1,14 @@
 -- Original script by Nebulox.
 -- Modified by Nitrosteel, using Claude Sonnet 5.5.
 --
--- Last edited on 12/31/2026 14:16 (UTC+8)
+-- Last edited on 01/01/2027 10:46 (UTC+8)
 
 require "/scripts/vec2.lua"
 require "/scripts/util.lua"
 
 --Share of a recoil's duration spent rising to its peak, the rest is the ease back to level
 local KF_RECOIL_RISE = 0.25
+local KF_TWO_PI = 2 * math.pi
 
 --Engine audio states. The names are the "engineAudio" config keys. Where a state has a "next",
 --it hands over to that state once its ramp has finished
@@ -122,6 +123,25 @@ function init()
     end
   end
 
+  --Camera shake (see KFCameraShakeUpdate). Off unless the vehicle config has a "cameraShake" block
+  --"level" scales every shake (0 turns them all off), "group" names the animation's shake group,
+  --"movement" adds a shake while driving
+  self.cameraShake = nil
+  local cameraShake = config.getParameter("cameraShake")
+  if cameraShake then
+    local group = cameraShake.group or "screenShake"
+    local level = math.max(0, tonumber(cameraShake.level) or 1)
+    if not pcall(animator.resetTransformationGroup, group) then
+      sb.logError("%s: camera shake needs a transformation group '%s' in the animation", config.getParameter("name", "Unknown Tank"), group)
+    elseif level > 0 then
+      self.cameraShake = {group = group, level = level, offset = {0, 0}, movePhase = 0, moveEnvelope = 0}
+      if cameraShake.movement then
+        local movement = type(cameraShake.movement) == "table" and cameraShake.movement or {}
+        self.cameraShake.movement = sb.jsonMerge({amplitude = 0.1, frequency = 12, verticalRatio = 0.6, startSpeed = 1, fullSpeed = 20, response = 12}, movement)
+      end
+    end
+  end
+
   self.aimDirection = 1
   self.angle = 0
 end
@@ -172,6 +192,7 @@ function update(dt)
     vehicle.setInteractive(true)
   end
   KFEngineAudio(driver ~= nil, dt)
+  KFCameraShakeUpdate(dt, driver ~= nil)
 
   updateWeapons()
 end
@@ -508,6 +529,83 @@ function KFTreadsStop()
   self.treadsStopTimer = nil
 end
 
+--Camera shake. The driver's seat is anchored to an invisible part in its own transformation group ("screenShake" by
+--default) and that group is nudged a little every tick. The seated player moves with the anchor, and because the
+--seat's cameraFocus is turned off the camera follows the player, so the screen shakes.
+--Nothing physical is touched: position, velocity, hitbox, aim and projectiles stay as they are.
+--Guns with a "cameraShake" block shake the screen for every shot, and an optional "movement" block shakes it while driving.
+--
+--Referenced from Suzl's vehicles with permission. Big thanks and all the credits to Suzl.
+
+--A shot starts its gun's shake at full strength, firing again before it has faded never makes it stronger
+function KFCameraShakeStart(gun)
+  local settings = gun.cameraShake
+  if not self.cameraShake or type(settings) ~= "table" or (settings.amplitude or 0) <= 0 then
+    return
+  end
+  gun.shakeAmplitude = settings.amplitude
+end
+
+--Adds up every running shake and moves the shake group by the result
+--A gun's shake wobbles at its "frequency" and fades out at its "decay" rate, the movement shake fades in and out
+--with the driving speed. Amplitudes are in blocks
+function KFCameraShakeUpdate(dt, hasDriver)
+  local shake = self.cameraShake
+  if not shake then
+    return
+  end
+
+  local x, y = 0, 0
+
+  for _, arsenal in pairs(self.weaponry) do
+    for _, subArsenal in pairs(arsenal) do
+      for _, gun in pairs(subArsenal) do
+        if gun.shakeAmplitude then
+          local settings = gun.cameraShake
+          gun.shakePhase = ((gun.shakePhase or 0) + KF_TWO_PI * (settings.frequency or 18) * dt) % KF_TWO_PI
+          gun.shakeAmplitude = gun.shakeAmplitude * math.exp(-(settings.decay or 5) * dt)
+          if gun.shakeAmplitude < 0.001 then
+            gun.shakeAmplitude = nil
+          else
+            local gain = gun.shakeAmplitude * shake.level
+            x = x + gain * math.cos(gun.shakePhase)
+            y = y + gain * (settings.verticalRatio or 0.62) * math.sin(2 * gun.shakePhase)
+          end
+        end
+      end
+    end
+  end
+
+  --Driving shake: only while a move key is held, stronger the faster the tank goes
+  local movement = shake.movement
+  if movement then
+    local target = 0
+    if hasDriver and self.moveDir ~= 0 then
+      local speedRange = math.max(movement.fullSpeed - movement.startSpeed, 0.001)
+      target = util.clamp((math.abs(mcontroller.xVelocity()) - movement.startSpeed) / speedRange, 0, 1)
+    end
+    shake.moveEnvelope = shake.moveEnvelope + (target - shake.moveEnvelope) * (1 - math.exp(-movement.response * dt))
+    if target == 0 and shake.moveEnvelope < 0.00005 then
+      shake.moveEnvelope = 0
+    end
+    if shake.moveEnvelope > 0 then
+      shake.movePhase = (shake.movePhase + KF_TWO_PI * movement.frequency * dt) % KF_TWO_PI
+      local gain = movement.amplitude * shake.level * shake.moveEnvelope
+      x = x + gain * math.cos(shake.movePhase)
+      y = y + gain * movement.verticalRatio * math.sin(2 * shake.movePhase)
+    end
+  end
+
+  --Only touch the group when the shake changed, a settled vehicle leaves it alone
+  if x ~= shake.offset[1] or y ~= shake.offset[2] then
+    animator.resetTransformationGroup(shake.group)
+    if x ~= 0 or y ~= 0 then
+      animator.translateTransformationGroup(shake.group, {x, y})
+    end
+    shake.offset = {x, y}
+  end
+end
+
 function minimumSpringDistance(points)
   local min = nil
   for _, point in ipairs(points) do
@@ -675,6 +773,7 @@ function KFFireShot(gunName, gun)
     local level = math.min(math.max(gun.recoilLevel or 0, 0), 1)
     gun.recoilElapsed = gun.recoilDuration * KF_RECOIL_RISE * (2 / math.pi) * math.asin(level)
   end
+  KFCameraShakeStart(gun)
   for animation, state in pairs(gun.setAnimationStates or {}) do
     animator.setAnimationState(animation, type(state) == "table" and state[1] or state,type(state) == "table" and state[2] or false)
   end

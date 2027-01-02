@@ -171,11 +171,18 @@
 		},
 
 		"parts" : {
+			//Dedicated part for controlling screen shakes.
+			"screenShakeSeat" : {
+				"properties" : {
+					"seatOffset" : [-1.25, -1],
+					"transformationGroups" : [ "rotation", "screenShake" ]
+				}
+			},
+		
 			"body" : {
 				"properties" : {
 					"transformationGroups" : [ "rotation" ],
 					"offset" : [1.625, 0],
-					"seatOffset" : [-2.25, -1],
 					"zLevel" : 1
 				},
 				"partStates" : {
@@ -583,6 +590,8 @@
 	},
 
 	"transformationGroups" : {
+		"screenShake" : {},
+		
 		"cannon" : {
 			"interpolated" : true
 		},
